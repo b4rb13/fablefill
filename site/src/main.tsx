@@ -29,7 +29,11 @@ const exercises = [
     'brokerage',
     'Explore conditional disclosures, financial ranges and uploads.',
   ],
-  ['Full profile', 'profile', 'Try up to 203 fields with related profiles enabled.'],
+  [
+    'Full profile',
+    'profile',
+    'Try Profile samples on up to 203 fields, then export the test person as JSON.',
+  ],
 ]
 const samples = [
   ['Maya', 'Chen', 'maya.chen@example.com', '(415) 555-0137', 'San Francisco, CA'],
@@ -231,14 +235,22 @@ function Landing() {
                 Get it running
                 <br /> in Chrome.
               </h2>
-              <p>Version {version} is available as an unpacked extension for Chrome 116 and newer.</p>
+              <p>
+                Install the unpacked extension in Chrome 116 or newer. Version {version} adds optional
+                profile samples for test forms.
+              </p>
               <a className="btn blue" href={'/fablefill-' + version + '.zip'} download>
                 <Download />
                 Download v{version} <span>ZIP</span>
               </a>
-              <a className="source" href={repo + '/tree/v' + version}>
-                View the source for this version <ArrowUpRight />
-              </a>
+              <div className="release-links">
+                <a className="source" href={repo + '/releases/tag/v' + version}>
+                  Release notes <ArrowUpRight />
+                </a>
+                <a className="source" href={repo + '/tree/v' + version}>
+                  Source code <ArrowUpRight />
+                </a>
+              </div>
             </div>
             <ol>
               <li>
@@ -296,6 +308,10 @@ function Landing() {
             </div>
             <div>
               {[
+                [
+                  'How do I fill all 203 profile fields?',
+                  'Open Full profile and check Include related profiles. In Fablefill 1.1, open Test options, enable Profile samples and Test SSNs, then choose Fill empty fields. In 1.0, fill first and choose Add test values on the page.',
+                ],
                 [
                   'How do I share a mapping with staging?',
                   'Open Preferences → General → Website groups. Create a group on your configured site and add the exact development and staging URLs. The group shares built-in and global mappings. Local fields and test switches stay separate.',

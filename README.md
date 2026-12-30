@@ -5,7 +5,7 @@
 <p align="center">Fill test forms in Chrome with one consistent synthetic person.</p>
 <p align="center">
   <a href="https://fablefill.vercel.app/">Try the demo</a> ·
-  <a href="https://fablefill.vercel.app/#install">Install v1.0.0</a> ·
+  <a href="https://fablefill.vercel.app/#install">Install v1.1.0</a> ·
   <a href="https://fablefill.vercel.app/playground/">Open the playground</a> ·
   <a href="https://github.com/sponsors/b4rb13">Sponsor</a>
 </p>
@@ -16,12 +16,14 @@ Fablefill is a free Chrome extension for developers and testers. Use the same na
 
 ## Try it in a minute
 
-1. [Download the 1.0.0 ZIP](https://fablefill.vercel.app/fablefill-1.0.0.zip) and extract it into a folder you plan to keep.
+1. [Download the 1.1.0 ZIP](https://fablefill.vercel.app/fablefill-1.1.0.zip) and extract it into a folder you plan to keep.
 2. In Chrome 116 or later, open `chrome://extensions`. Enable **Developer mode**, choose **Load unpacked**, and select the folder containing `manifest.json`.
 3. Pin Fablefill in Chrome’s Extensions menu. Open [Account signup](https://fablefill.vercel.app/playground/#signup) and choose **Fill empty fields**. All six checks should turn green.
 4. Edit a name and lock the email. Choose **New person** and **Refill form**. The edited name and locked email stay in place. Choose **Undo** to return to the previous fill.
 
 Prefer to see the page as you fill it? Choose **Preferences → General → Side panel**. For keyboard shortcuts use **Alt+Shift+F** to fill and **Alt+Shift+U** to undo. On macOS use Option in place of Alt.
+
+**New in [1.1.0](https://github.com/b4rb13/fablefill/releases/tag/v1.1.0)** — Enable **Test options → Profile samples** to fill mock IDs, health history and account details on marked test forms. The setting stays with the site. [Try all 203 fields](https://fablefill.vercel.app/playground/#profile) or [set up your own test form](docs/playground.md#use-profile-samples-in-your-own-test-app).
 
 ## Set up your app once
 
@@ -52,7 +54,7 @@ Fablefill reads forms in the active tab after you invoke it. It uses local rules
 
 ## Build and test
 
-Use Node.js 24 and npm. This branch builds the 1.1.0 candidate. To reproduce the current download, check out [v1.0.0](https://github.com/b4rb13/fablefill/tree/v1.0.0).
+Use Node.js 24 and npm. To reproduce the current download, check out [v1.1.0](https://github.com/b4rb13/fablefill/tree/v1.1.0).
 
 ```sh
 npm ci

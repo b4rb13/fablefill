@@ -55,6 +55,24 @@ try {
   assert.equal(await page.locator('a[href="https://github.com/sponsors/b4rb13"]').count(), 2)
   assert.equal(await page.locator('footer a[href="https://b4rb13.space"]').count(), 1)
   assert.equal(await page.locator('a[download]').getAttribute('href'), '/fablefill-' + version + '.zip')
+  assert.match(
+    await page.locator('a[download]').innerText(),
+    new RegExp('v' + version.replaceAll('.', '\\.')),
+  )
+  const repo = 'https://github.com/b4rb13/fablefill'
+  for (const [name, path] of [
+    ['Release notes', 'releases/tag'],
+    ['Source code', 'tree'],
+  ]) {
+    assert.equal(
+      await page.getByRole('link', { name }).getAttribute('href'),
+      repo + '/' + path + '/v' + version,
+    )
+  }
+  const guide = page.locator('details').filter({ hasText: '203 profile fields' })
+  await guide.locator('summary').click()
+  assert.match(await guide.locator('p').innerText(), /Profile samples and Test SSNs/)
+  console.log('PASS versioned download, source, release notes and Full profile walkthrough')
   const response = await page.request.get('/fablefill-' + version + '.zip')
   assert(response.ok())
   const zip = unzipSync(await response.body())

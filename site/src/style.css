@@ -391,8 +391,13 @@ label {
   font-size: 12px;
   margin-left: 3px;
 }
-.source {
+.release-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
   margin-top: 14px;
+}
+.source {
   font-size: 13px;
   width: fit-content;
   color: var(--text);
