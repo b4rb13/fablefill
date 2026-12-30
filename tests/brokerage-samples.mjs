@@ -162,7 +162,7 @@ await testExtension(
   },
 )
 
-await testExtension(async ({ page, worker, openPopup, click, fill, input, evaluate }) => {
+await testExtension(async ({ page, worker, openPopup, closePopup, click, fill, input, evaluate }) => {
   const origin = 'https://example.test'
   // Older installs persisted a placeholder Manual even though there was no hosted answer picker.
   await worker.evaluate(
@@ -196,8 +196,11 @@ await testExtension(async ({ page, worker, openPopup, click, fill, input, evalua
   await fill()
   assert(await input('contactAdult').isChecked())
   assert.equal(await page.locator('input:checked').count(), 1)
+  // A click on the page can dismiss the native action popup in Chromium.
+  await closePopup()
   await input('contactAdult').uncheck()
   await page.locator('form').evaluate((f) => f.removeAttribute('data-fablefill'))
+  await openPopup()
   await click('[title="Scan again"]')
   assert.equal(await evaluate('document.querySelector("[data-option=profileSamples]")'), null)
   assert.equal(await evaluate('document.querySelector(".actions .primary").disabled'), true)
