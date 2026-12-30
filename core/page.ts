@@ -1,6 +1,14 @@
 import { isRecordKind, keyOf, profileSampleKeys } from './catalog'
 import { isCustomKind } from './custom'
-import { classify, simulation, label, norm, profileSampleKind, type Control } from './detect'
+import {
+  classify,
+  simulation,
+  label,
+  norm,
+  profileSampleKind,
+  trustedContactSwitch,
+  type Control,
+} from './detect'
 import { forSubject, subject } from './context'
 import { candidates, chooseOption } from './values'
 import { sampleFile } from './files'
@@ -15,6 +23,7 @@ import {
 import {
   places,
   fileKinds,
+  isTestAnswer,
   sandboxKinds,
   ssnKinds,
   type Field,
@@ -302,8 +311,9 @@ async function fillItem(item: Item, kind: Kind, req: PageRequest, fields: Item[]
 function visible(el: Control) {
   return (
     !el.matches(
-      ':disabled,[readonly],[hidden],input[type=hidden],input[type=submit],input[type=reset],input[type=button],input[type=image],input[type=checkbox]:not([required]),input[type=color],input[type=range],select[multiple]',
+      ':disabled,[readonly],[hidden],input[type=hidden],input[type=submit],input[type=reset],input[type=button],input[type=image],input[type=color],input[type=range],select[multiple]',
     ) &&
+    (!el.matches('input[type=checkbox]:not([required])') || trustedContactSwitch(el)) &&
     !el.closest('[inert],[aria-hidden="true"],[aria-disabled="true"]') &&
     el.getClientRects().length > 0 &&
     getComputedStyle(el).visibility === 'visible' &&
@@ -331,6 +341,19 @@ export function createRunner() {
   const touched = new WeakSet<Control>()
   const members = (field: Pick<Item, 'el' | 'radios' | 'control'>) =>
     field.radios ?? field.control?.buttons ?? [field.el]
+  // Closing the branch deletes its children on controlled forms. Check before
+  // restoring any fields, while we can still distinguish edits from our writes.
+  function keepContactOpen(item: Item, req: PageRequest) {
+    if (!item.profileSample || !trustedContactSwitch(item.el)) return false
+    const section = item.el.closest('fieldset,section')
+    const form = scan(req).find((f) => f.id === id(item.el.form!))
+    return form?.fields.some(
+      (field) =>
+        field.el !== item.el &&
+        (field.locked || field.keep) &&
+        (section?.contains(field.el) || subject(field.el) === 'contact'),
+    )
+  }
   function manualInput(event: Event) {
     if (busy || !event.isTrusted || !(event.target instanceof Element)) return
     const target =
@@ -497,7 +520,9 @@ export function createRunner() {
       if (req.action === 'scan') return response()
       if (req.action === 'undo') {
         if (!canUndo()) return response('No unlocked changes to undo', 0)
-        const edits = history.pop()!.filter(({ item }) => !locks.has(item.id))
+        const edits = history
+          .pop()!
+          .filter(({ item }) => !locks.has(item.id) && !keepContactOpen(item, req))
         const dependent = edits.filter(
           (e) => e.replaced && e.item.el.isConnected && equal(snapshot(e.item), e.after),
         )
@@ -603,6 +628,9 @@ export function createRunner() {
           visited.add(item.id)
           const before = snapshot(item)
           const { generated, keep } = ownership(item, before)
+          // An unchecked sample box can be an explicit choice, especially
+          // when the user closed the trusted contact section after a fill.
+          if (!single && !replaceManual && keep && item.profileSample && item.kind === 'check') continue
           if (!single && item.radios && item.el.form) {
             const group = item.el.form.elements.namedItem(item.el.name)
             if (group instanceof RadioNodeList && group.value && !before.selected) continue
@@ -656,11 +684,7 @@ export function createRunner() {
             note('Test profile only')
             continue
           }
-          if (
-            (kind === 'choice' || kind === 'check' || item.el.type === 'checkbox') &&
-            simulation(item.el) &&
-            req.answer === 'Manual'
-          ) {
+          if (isTestAnswer(item) && req.answer === 'Manual') {
             note('Manual test answers')
             continue
           }

@@ -122,7 +122,9 @@ function Popup({
   const starred = state?.saved.some((s) => s.id === p?.id)
   const fields = form?.fields ?? []
   const eligible = fields.filter((f) => state && !f.locked && f.kind !== 'skip' && !off(f, state))
-  const available = eligible.filter((f) => !f.filled)
+  const available = eligible.filter(
+    (f) => !f.filled && !(f.profileSample && f.kind === 'check' && f.keep),
+  )
   const fixes = eligible.filter((f) => f.repair)
   const replace = eligible.find((f) => f.id === mapped && f.filled)
   const action = replace

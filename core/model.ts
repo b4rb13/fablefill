@@ -82,7 +82,7 @@ export const kinds = {
   expiry: 'Test expiry',
   cvv: 'Test CVC',
   choice: 'Test answer',
-  check: 'Required checkbox',
+  check: 'Checkbox',
   ...recordKinds,
   skip: 'Skip',
 }
@@ -162,6 +162,9 @@ export type Field = {
   custom: boolean
   allowCustom?: boolean
   error?: string
+}
+export function isTestAnswer(f: Field) {
+  return (f.simulation || f.profileSample) && (f.kind === 'choice' || f.kind === 'check')
 }
 export type FormInfo = { id: number; name: string; fields: Field[] }
 export type Result = {

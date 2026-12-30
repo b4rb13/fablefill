@@ -11,7 +11,7 @@ await testExtension(
       evaluate(
         'Object.fromEntries([...document.querySelectorAll("[data-option]")].map(el=>[el.dataset.option,el.checked]))',
       )
-    const enabled = { files: true, sandbox: true, ssn: false }
+    const enabled = { files: true, sandbox: true, ssn: false, profileSamples: true }
     await page.goto(site + '#brokerage')
     await page.locator('#brokerage').waitFor()
     await openPopup()
@@ -19,7 +19,7 @@ await testExtension(
     await click('.site-options summary')
     await change('.answer select', 'Yes')
     await click('[title=Preferences]')
-    assert.deepEqual(await settings(), { files: false, ssn: true, sandbox: false })
+    assert.deepEqual(await settings(), { files: false, ssn: true, sandbox: false, profileSamples: true })
     for (const option of ['files', 'sandbox', 'ssn']) await click('[data-option=' + option + ']')
     await closePopup()
     await page.reload()
@@ -62,7 +62,12 @@ await testExtension(
     for (const option of ['files', 'sandbox']) await click('[data-option=' + option + ']')
     await closePopup()
     await show()
-    assert.deepEqual(await settings(), { files: false, sandbox: false, ssn: false })
+    assert.deepEqual(await settings(), {
+      files: false,
+      sandbox: false,
+      ssn: false,
+      profileSamples: true,
+    })
     await closePopup()
     console.log(
       'PASS per-origin switches across reopen, refresh, tabs, other origins, and switching off',

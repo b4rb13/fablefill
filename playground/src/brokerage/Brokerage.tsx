@@ -12,7 +12,7 @@ import {
   ShieldCheck,
   Landmark,
 } from 'lucide-react'
-import { loopback, places } from '../../../core/model'
+import { places } from '../../../core/model'
 import { checkDocument, issue, sections, type Answers, type Evidence, type Field } from './application'
 import './brokerage.css'
 
@@ -360,13 +360,12 @@ function Application({ reset }: { reset: () => void }) {
             Test this form
           </div>
           <p>
-            In Fablefill, enable sample files and test SSNs.{' '}
-            {loopback(location.origin)
-              ? 'Test answers fill the disclosures and required checkboxes.'
-              : 'Answer disclosures and check confirmations yourself. Automatic answers are available on localhost.'}
+            In Test options, turn on <strong>Profile samples</strong> to add a trusted contact, answer
+            disclosures and check both confirmations. Enable sample files and test SSNs separately.
           </p>
           <p>
-            Choose Yes + confirm before filling to try every follow-up. Choose Manual to answer yourself.
+            Choose <strong>Yes + confirm</strong> for all follow-ups or <strong>Manual</strong> to answer
+            yourself. Hosted test answers require Fablefill 1.1.1 or later.
           </p>
           <button
             type="button"

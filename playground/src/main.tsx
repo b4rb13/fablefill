@@ -23,7 +23,7 @@ import {
   Info,
 } from 'lucide-react'
 import mark from '../../public/mark.svg'
-import { loopback, places } from '../../core/model'
+import { places } from '../../core/model'
 import { examples, steps, type Input, type Example } from './examples'
 import '../../core/font.css'
 import './style.css'
@@ -485,12 +485,10 @@ function App() {
               </>
             ) : example.slug === 'brokerage' ? (
               <>
-                Open <strong>Test options</strong>, enable <strong>Test SSNs</strong> and{' '}
-                <strong>Attach sample files</strong>.{' '}
-                {loopback(location.origin)
-                  ? 'Choose test answers.'
-                  : 'Answer disclosures and confirmations manually.'}{' '}
-                Click <strong>Fill empty fields</strong> and <strong>Review application</strong>.
+                In <strong>Test options</strong>, turn on <strong>Profile samples</strong>,{' '}
+                <strong>Test SSNs</strong> and <strong>Attach sample files</strong>. Choose{' '}
+                <strong>Yes + confirm</strong> to test every disclosure follow-up. Click{' '}
+                <strong>Fill empty fields</strong> and <strong>Review application</strong>.
               </>
             ) : (
               <>

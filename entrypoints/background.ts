@@ -61,16 +61,22 @@ async function run(cmd: Command, tab: chrome.tabs.Tab, panel?: PanelTarget): Pro
     ...((data[customKey] as CustomField[]) ?? []),
     ...((data[globalFieldsKey] as CustomField[]) ?? []),
   ]
-  const storedSite = data[siteKey] as Partial<SiteOptions> | undefined
+  const storedSite = data[siteKey] as (Partial<SiteOptions> & { schema?: number }) | undefined
   const site: SiteOptions = {
-    profileSamples: false,
+    profileSamples: loopback(origin),
     autoRefill: false,
     files: false,
     sandbox: false,
     ssn: loopback(origin),
     ssnFixture: loopback(origin) || storedSite?.ssn ? 'zeros' : 'reserved',
-    answer: loopback(origin) ? 'No' : 'Manual',
+    answer: 'No',
     ...storedSite,
+  }
+  // Before 1.1.1 these two controls were unavailable on their respective
+  // origins, but their placeholder defaults were saved with other settings.
+  if (storedSite && !storedSite.schema) {
+    if (loopback(origin)) site.profileSamples = true
+    else site.answer = 'No'
   }
   const current = (await chrome.storage.session.get(tabKey))[tabKey] as Session | undefined
   const session = current?.origin === origin ? current : null
@@ -96,7 +102,7 @@ async function run(cmd: Command, tab: chrome.tabs.Tab, panel?: PanelTarget): Pro
       break
     case 'site':
       Object.assign(site, cmd.options)
-      await chrome.storage.local.set({ [siteKey]: site })
+      await chrome.storage.local.set({ [siteKey]: { ...site, schema: 2 } })
       break
     case 'toggleStar':
     case 'delete': {

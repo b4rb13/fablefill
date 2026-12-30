@@ -178,17 +178,67 @@ for (const key of recordKeys) {
 export function simulation(el: Control) {
   return loopback(location.origin) && el.form?.dataset.fablefill === 'simulation'
 }
-// A hosted simulator is never a local simulation. Only recognize exact
-// profile attributes, without enabling general declarations or credentials.
-export function profileSampleKind(el: Control, radios?: HTMLInputElement[]): RecordKind | undefined {
-  if (el.form?.dataset.fablefill !== 'simulation' || simulation(el)) return
+// The only optional checkbox that can open a branch during a fill.
+export function trustedContactSwitch(el: Control) {
+  return (
+    el.type === 'checkbox' &&
+    el.form?.dataset.fablefill === 'simulation' &&
+    norm(el.name) === 'add contact' &&
+    norm(label(el)) === 'add a trusted contact'
+  )
+}
+const disclosures = new Map([
+  ['broker affiliation', 'are you affiliated with a broker dealer'],
+  ['control person', 'do you control a publicly traded company'],
+  ['politically exposed', 'are you a politically exposed person'],
+])
+const confirmations = new Map([
+  ['contact adult', 'i confirm the test contact is 18 or older'],
+  ['consent', 'i confirm this application contains fictional test data only'],
+])
+// Only named fixtures qualify. A simulation marker alone never makes a hosted
+// agreement, optional checkbox or general Yes/No question a test answer.
+export function profileSampleKind(
+  el: Control,
+  radios?: HTMLInputElement[],
+): RecordKind | 'choice' | 'check' | undefined {
+  if (el.form?.dataset.fablefill !== 'simulation') return
+  if (!['', 'off'].includes(el.getAttribute('autocomplete')?.toLowerCase() ?? '')) return
+  if (el instanceof HTMLInputElement && el.type === 'checkbox') {
+    if (
+      trustedContactSwitch(el) ||
+      (el.required && confirmations.get(norm(el.name)) === norm(label(el)))
+    )
+      return 'check'
+    return
+  }
+  if (radios && disclosures.has(norm(el.name))) {
+    const group = el.closest('fieldset')
+    const question = group?.querySelector('legend')?.textContent
+    if (!question || norm(question) !== disclosures.get(norm(el.name))) return
+    if (
+      radios.length === 2 &&
+      ['yes', 'no'].every((answer) =>
+        radios.some(
+          (r) =>
+            r.form === el.form &&
+            r.name === el.name &&
+            r.required &&
+            r.closest('fieldset') === group &&
+            norm(r.value) === answer &&
+            norm(label(r)) === answer,
+        ),
+      )
+    )
+      return 'choice'
+    return
+  }
   const key = exact.get(norm(el.name))
   if (!key || !profileSampleKeys.includes(key)) return
   const title = radios
     ? el.closest('fieldset')?.querySelector('legend')?.textContent || el.name
     : label(el)
   if (exact.get(norm(title)) !== key) return
-  if (!['', 'off'].includes(el.getAttribute('autocomplete')?.toLowerCase() ?? '')) return
   if (['subscribed', 'allow_notice', 'online_now', 'verified'].includes(key)) {
     // These are stored Yes/No attributes, never consent checkboxes.
     const choices =
