@@ -1,8 +1,8 @@
-import { localKeys } from '../../../core/catalog'
+import { profileSampleKeys } from '../../../core/catalog'
 import { makeRecord } from '../../../core/record'
 import { patterns, type Key, type Values } from './validation'
 
-const sampleKeys: Key[] = [...localKeys, 'online_now', 'ssn', 'confirm_ssn', 'ssn_last4']
+const sampleKeys: Key[] = [...profileSampleKeys, 'ssn', 'confirm_ssn', 'ssn_last4']
 
 // Reuse the generator with the synthetic profile already in the form. In
 // particular, the GUID determines which test documents belong to this person.
@@ -39,8 +39,7 @@ async function samplesFor(form: HTMLFormElement): Promise<Values> {
     ip: read('register_ip'),
   })
   return {
-    ...Object.fromEntries(localKeys.map((k) => [k, record[k]])),
-    online_now: String(record.online_now),
+    ...Object.fromEntries(profileSampleKeys.map((k) => [k, record[k]])),
     ssn: String(record.ssn),
     confirm_ssn: String(record.ssn),
     ssn_last4: String(record.ssn).slice(-4),

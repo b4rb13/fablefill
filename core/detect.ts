@@ -1,4 +1,4 @@
-import { recordKeys, recordLabel, localKeys, type RecordKey, type RecordKind } from './catalog'
+import { recordKeys, recordLabel, profileSampleKeys, type RecordKey, type RecordKind } from './catalog'
 import { loopback, kinds, type Kind } from './model'
 export type Control = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | HTMLButtonElement
 export const norm = (s: string) =>
@@ -178,6 +178,32 @@ for (const key of recordKeys) {
 export function simulation(el: Control) {
   return loopback(location.origin) && el.form?.dataset.fablefill === 'simulation'
 }
+// A hosted simulator is never a local simulation. Only recognize exact
+// profile attributes, without enabling general declarations or credentials.
+export function profileSampleKind(el: Control, radios?: HTMLInputElement[]): RecordKind | undefined {
+  if (el.form?.dataset.fablefill !== 'simulation' || simulation(el)) return
+  const key = exact.get(norm(el.name))
+  if (!key || !profileSampleKeys.includes(key)) return
+  const title = radios
+    ? el.closest('fieldset')?.querySelector('legend')?.textContent || el.name
+    : label(el)
+  if (exact.get(norm(title)) !== key) return
+  if (!['', 'off'].includes(el.getAttribute('autocomplete')?.toLowerCase() ?? '')) return
+  if (['subscribed', 'allow_notice', 'online_now', 'verified'].includes(key)) {
+    // These are stored Yes/No attributes, never consent checkboxes.
+    const choices =
+      radios?.map((r) => [r.value, label(r)]) ??
+      (el instanceof HTMLSelectElement
+        ? Array.from(el.options, (o) => [o.value, o.text]).filter(([v]) => v)
+        : [])
+    if (
+      choices.length !== 2 ||
+      !['yes', 'no'].every((v) => choices.some(([value, text]) => norm(value) === v && norm(text) === v))
+    )
+      return
+  } else if (!['text', 'textarea', 'select-one'].includes(el.type)) return
+  return ('record.' + key) as RecordKind
+}
 // Prefer the usual constraint-aware kinds where they already exist.
 const common = new Set([
   'given_name',
@@ -252,7 +278,7 @@ export function classify(el: Control, title: string, radios?: HTMLInputElement[]
     return choose('check')
   }
   const key = exact.get(norm(el.name)) ?? exact.get(norm(title))
-  if (key && localKeys.includes(key) && !local) return skip
+  if (key && profileSampleKeys.includes(key) && !local) return skip
   const detail =
     key && !common.has(key) && !password && el.type !== 'file'
       ? (('record.' + key) as RecordKind)

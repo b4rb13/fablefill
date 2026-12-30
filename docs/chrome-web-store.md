@@ -1,4 +1,14 @@
-# Chrome Web Store submission · Fablefill 1.0.0
+# Chrome Web Store update · Fablefill 1.1.0
+
+## Release plan
+
+1. Let the initial 1.0.0 review finish. Check the public listing and keep the existing item ID. No new permissions are needed for 1.1.0.
+2. Before distribution, publish the matching source tag, update the website and README download references together, and verify the public ZIP against the tested build. Keep the Chrome Web Store install URL on the same listing.
+3. Open the existing Fablefill item in the [developer dashboard](https://chrome.google.com/webstore/devconsole) and choose **Package → Upload New Package**. Upload only the versioned extension ZIP. Check the description, privacy answers, distribution and reviewer instructions. Choose **Submit for Review** when ready. [Google’s update guide](https://developer.chrome.com/docs/webstore/update/)
+
+### What's new
+
+Enable **Profile samples** to fill mock documents, health history, security examples and status fields in marked development forms. Fablefill remembers the choice separately for each site. Forms that require an all-zero test SSN now say so in Test options.
 
 Draft listing and release checklist. [Publisher dashboard](https://chrome.google.com/webstore/devconsole) · [Submission guide](https://developer.chrome.com/docs/webstore/publish) · [Image specifications](https://developer.chrome.com/docs/webstore/images) · [User data FAQ](https://developer.chrome.com/docs/webstore/program-policies/user-data-faq)
 
@@ -29,7 +39,7 @@ Test a signup, onboarding flow or checkout with one consistent fictional person.
 - Find a field by name, choose another type, replace one value or undo a fill.
 - Create fixed values and repeatable patterns for fields like tenant IDs and invitation codes.
 - Group your local, development and staging sites to share field mappings.
-- Opt in to sample images, PDFs and sandbox fixtures on each test site.
+- Opt in to sample images, PDFs and sandbox fixtures on each test site. Enable Profile samples on marked development forms for extra synthetic profile fields.
 
 Fablefill runs locally with bundled data. No account or API key is required. After you invoke it, it reads forms on the active page to match fields and preserve edits. It saves your preferences, custom types, mappings and favorite test people in Chrome. It never submits forms. A page may autosave or upload files when values change.
 
@@ -63,10 +73,12 @@ Review the final dashboard wording against the [privacy policy](https://fablefil
 
 No sign-in or paid account is required. Open [Account signup](https://fablefill.vercel.app/playground/#signup). Invoke Fablefill and choose **Fill empty fields**. Check the six passing validations. Lock the email, edit the first name manually, choose **New person**, then **Refill form**. Both changes should be preserved. Try **Undo**. Open **Preferences → General** to switch to the side panel or inspect website groups.
 
+For 1.1.0, open [Full profile](https://fablefill.vercel.app/playground/#profile) and leave the page’s **Add test values** off. In the extension, enable **Test SSNs** and fill. Expect 102 of 116 checks to pass. Turn on **Profile samples** and fill the 14 remaining fields. Expect 116 of 116. Enable **Include related profiles** on the page and fill again for 203 of 203. Test accounts, ID references and profile flags are synthetic. No external verification or form submission occurs.
+
 ## Package and artwork
 
 1. From the release tag, use Node 24 and run `npm ci`, `npm run check`, then `npm run build`. Run the tests as described in the [README](../README.md#build-and-test).
-2. Upload **dist/fablefill-1.0.0.zip** with the manifest at the root. The package build checks version, referenced files, license notices and archive integrity. Keep the matching [source tag](https://github.com/b4rb13/fablefill/tree/v1.0.0) available.
+2. Upload **dist/fablefill-1.1.0.zip** with the manifest at the root. The package build checks version, referenced files, license notices and archive integrity. Keep the matching source tag `v1.1.0` available.
 3. Use the [128 px icon](store/icon.png), [440 × 280 promotion](store/promo.png) and these 1280 × 800 screenshots in order.
 
 | Screenshot | Suggested caption |

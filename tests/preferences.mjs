@@ -46,7 +46,12 @@ await testExtension(
     )
     await other.goto('https://test.example/')
     await show(other)
-    assert.deepEqual(await settings(), { files: false, sandbox: false, ssn: false })
+    assert.deepEqual(await settings(), {
+      files: false,
+      sandbox: false,
+      ssn: false,
+      profileSamples: false,
+    })
     await click('[title=Back]')
     assert(await evaluate('document.querySelector(".actions .primary").disabled'))
     await closePopup()

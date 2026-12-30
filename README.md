@@ -39,10 +39,10 @@ In **Preferences → General → Website groups**, create a group on the site wh
 | --- | --- |
 | [Custom controls](https://fablefill.vercel.app/playground/#widgets) | Open a calendar, repair a phone format and test a conditional visa branch. |
 | [Brokerage application](https://fablefill.vercel.app/playground/#brokerage) | Add a trusted contact, test salary ranges and attach sample images and PDFs. |
-| [Full profile](https://fablefill.vercel.app/playground/#profile) | Enable related profiles, fill with Fablefill, then choose **Add test values** to complete all 203 checks. |
+| [Full profile](https://fablefill.vercel.app/playground/#profile) | Enable related profiles for 203 checks. In 1.1, turn on **Profile samples** and **Test SSNs** before filling. In 1.0, use the page’s **Add test values** after filling. |
 | [Custom fields](https://fablefill.vercel.app/playground/#custom) | Reuse a tenant ID and match two invitation codes. |
 
-The [walkthrough for all 12 forms](docs/playground.md) covers setup, validation, recovery and limitations. The extension handles test declarations and sensitive profile examples only in marked simulations on localhost. On the public Full profile form, the page can supply those samples with your permission. Other public forms still need manual answers.
+The [walkthrough for all 12 forms](docs/playground.md) covers setup, validation, recovery and limitations. **Profile samples** is an opt-in for recognized fields on marked test forms. Each site has its own setting, even in a website group. General test declarations still require a marked simulation on localhost.
 
 ## Privacy and limits
 
@@ -52,7 +52,7 @@ Fablefill reads forms in the active tab after you invoke it. It uses local rules
 
 ## Build and test
 
-Use Node.js 24 and npm. To reproduce this release, check out [v1.0.0](https://github.com/b4rb13/fablefill/tree/v1.0.0).
+Use Node.js 24 and npm. This branch builds the 1.1.0 candidate. To reproduce the current download, check out [v1.0.0](https://github.com/b4rb13/fablefill/tree/v1.0.0).
 
 ```sh
 npm ci
@@ -61,7 +61,7 @@ npm run build
 npm run preview
 ```
 
-Load `dist/chrome-mv3` in Chrome and open [the local playground](http://127.0.0.1:5173/). The upload package is `dist/fablefill-1.0.0.zip`. In a second terminal, run the browser suite with a disposable profile.
+Load `dist/chrome-mv3` in Chrome and open [the local playground](http://127.0.0.1:5173/). The build also creates a versioned ZIP in `dist/`. In a second terminal, run the browser suite with a disposable profile.
 
 ```sh
 npx playwright install chromium

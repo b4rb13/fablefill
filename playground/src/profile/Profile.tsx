@@ -303,7 +303,7 @@ export function ProfileForm() {
               ? 'Local test only. Use synthetic data throughout.'
               : samples
                 ? 'Use synthetic data only. The playground adds test values when you fill a profile. Your manual entries stay in place.'
-                : 'Use synthetic data only. Fill with Fablefill, then choose “Add test values” in Profile to complete the protected fields.'}
+                : 'Use synthetic data only. In Fablefill, enable Profile samples and Test SSNs before filling. With version 1.0, choose “Add test values” on this page instead.'}
           </div>
           {submitted && !pending.length && (
             <p className="ok" role="status">

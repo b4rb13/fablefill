@@ -1,4 +1,10 @@
-import { extraSections, isRecordKind, keyOf, localKeys, personSections } from '../../core/catalog'
+import {
+  extraSections,
+  isRecordKind,
+  keyOf,
+  profileSampleKeys,
+  personSections,
+} from '../../core/catalog'
 import { fileKinds, kinds, type Field, type Kind } from '../../core/model'
 import type { CustomField } from '../../core/custom'
 
@@ -98,7 +104,7 @@ function allowed(f: Field, kind: Kind) {
     (isRecordKind(kind) || ['password', 'ssn', 'last4', 'card', 'cvv', 'expiry'].includes(kind))
   )
     return false
-  return !isRecordKind(kind) || f.simulation || !localKeys.includes(keyOf(kind))
+  return !isRecordKind(kind) || f.simulation || !profileSampleKeys.includes(keyOf(kind))
 }
 
 // One insertion, deletion, substitution or transposition. Restrict this to

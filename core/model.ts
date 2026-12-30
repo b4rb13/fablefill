@@ -93,6 +93,7 @@ export function typeName(kind: Kind, fields: CustomField[]) {
 export const sandboxKinds: Kind[] = ['card', 'expiry', 'cvv']
 export const ssnKinds: Kind[] = ['ssn', 'last4', 'record.ssn']
 export type SiteOptions = {
+  profileSamples: boolean
   autoRefill: boolean
   files: boolean
   sandbox: boolean
@@ -154,6 +155,8 @@ export type Field = {
   repair?: boolean
   widget?: boolean
   simulation?: boolean
+  profileSample?: boolean
+  zeroOnlySsn?: boolean
   protected: boolean
   file: boolean
   custom: boolean

@@ -263,8 +263,8 @@ export function isRecordKind(kind: string): kind is RecordKind {
   return Object.hasOwn(recordKinds, kind)
 }
 export const keyOf = (kind: RecordKind) => kind.slice(7) as RecordKey
-// Use conspicuous mock values for these fields only on the local test forms.
-export const localKeys: RecordKey[] = [
+// Restricted profile examples. Public simulations also require a per-site opt-in.
+export const profileSampleKeys: RecordKey[] = [
   'passport',
   'driver_license',
   'signature',
@@ -273,6 +273,7 @@ export const localKeys: RecordKey[] = [
   'security_answer',
   'two_factor_auth',
   'subscribed',
+  'online_now',
   'allow_notice',
   'verified_status',
   'verified',

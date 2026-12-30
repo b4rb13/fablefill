@@ -1,4 +1,5 @@
 import { ProfileForm } from './profile/Profile'
+import { version as releaseVersion } from '../../package.json'
 import React, { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
@@ -411,7 +412,7 @@ function App() {
             <img src={mark} alt="" />
             Fablefill
           </div>
-          <span className="version">v1.0</span>
+          <span className="version">v{releaseVersion.split('.').slice(0, 2).join('.')}</span>
           {import.meta.env.BASE_URL !== '/' && (
             <a href="/#install" className="install-link">
               Get Fablefill

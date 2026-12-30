@@ -1,6 +1,6 @@
-import { isRecordKind, keyOf, localKeys } from './catalog'
+import { isRecordKind, keyOf, profileSampleKeys } from './catalog'
 import { isCustomKind } from './custom'
-import { classify, simulation, label, norm, type Control } from './detect'
+import { classify, simulation, label, norm, profileSampleKind, type Control } from './detect'
 import { forSubject, subject } from './context'
 import { candidates, chooseOption } from './values'
 import { sampleFile } from './files'
@@ -142,14 +142,7 @@ function valuesFor(item: Item, kind: Kind, req: PageRequest, fields: Item[]) {
     return [req.answer, req.answer === 'Yes' ? 'true' : 'false', req.answer === 'Yes' ? '1' : '0']
   if (ssnKinds.includes(kind)) {
     // The 999 prefix is outside SSN allocation. Only fixed fixtures are allowed.
-    const zeros =
-      req.ssnFixture !== 'reserved' ||
-      fields.some(
-        (f) =>
-          ssnKinds.includes(f.kind) &&
-          (f.el.getAttribute('pattern') === '000-00-0000' ||
-            (f.el.getAttribute('placeholder') === '000-00-0000' && f.simulation)),
-      )
+    const zeros = req.ssnFixture !== 'reserved' || fields.some((f) => f.zeroOnlySsn)
     const test = zeros ? '000-00-0000' : '999-12-3456'
     if (kind === 'last4') return [test.slice(-4)]
     const raw = test.replaceAll('-', '')
@@ -397,7 +390,10 @@ export function createRunner() {
       const title = radios
         ? el.closest('fieldset')?.querySelector('legend')?.textContent || el.name
         : widget?.title || label(el)
-      const type = widget ?? classify(el, title, radios)
+      const sample = !widget && profileSampleKind(el, radios)
+      const type = sample
+        ? { kind: sample, protected: !req.profileSamples }
+        : (widget ?? classify(el, title, radios))
       const scope = el.getAttribute('autocomplete')?.match(/\bsection-\S+/i)?.[0]
       const key = JSON.stringify([
         form.getAttribute('name') || form.id || name,
@@ -406,7 +402,7 @@ export function createRunner() {
         ...(scope ? [scope] : []),
       ]).slice(0, 320)
       // Recheck the detected control even if a saved mapping already exists.
-      const editable = !type.protected && !['check', 'choice'].includes(type.kind)
+      const editable = !sample && !type.protected && !['check', 'choice'].includes(type.kind)
       const allowCustom =
         editable &&
         !['file', 'password', 'checkbox'].includes(el.type) &&
@@ -414,11 +410,14 @@ export function createRunner() {
         type.kind !== 'password' &&
         !ssnKinds.includes(type.kind) &&
         !sandboxKinds.includes(type.kind) &&
-        !(isRecordKind(type.kind) && localKeys.includes(keyOf(type.kind)))
+        !(isRecordKind(type.kind) && profileSampleKeys.includes(keyOf(type.kind)))
       const rule = req.rules[key]
       const custom =
         editable && !!rule && (!isCustomKind(rule) || (allowCustom && !!req.customValues[rule]))
       const kind = custom ? rule : type.kind
+      const localSimulation = simulation(el)
+      const restrictedMapping =
+        !sample && !localSimulation && isRecordKind(kind) && profileSampleKeys.includes(keyOf(kind))
       const group = {
         contact: 'Trusted contact',
         mailing: 'Mailing',
@@ -440,8 +439,13 @@ export function createRunner() {
         group,
         kind,
         key,
-        simulation: simulation(el),
-        protected: type.protected,
+        simulation: localSimulation,
+        profileSample: !!sample,
+        zeroOnlySsn:
+          ssnKinds.includes(kind) &&
+          (el.getAttribute('pattern') === '000-00-0000' ||
+            (el.getAttribute('placeholder') === '000-00-0000' && localSimulation)),
+        protected: type.protected || restrictedMapping,
         custom,
         allowCustom,
         file: el.type === 'file',
@@ -633,8 +637,23 @@ export function createRunner() {
             note('Custom field unavailable')
             continue
           }
-          if (isRecordKind(kind) && localKeys.includes(keyOf(kind)) && !simulation(item.el)) {
-            note('Local test only')
+          // Never extend this permission to saved mappings, context menu
+          // overrides or a field that changed while the form was filling.
+          if (item.profileSample) {
+            if (
+              !req.profileSamples ||
+              kind !== item.kind ||
+              profileSampleKind(item.el, item.radios) !== kind
+            ) {
+              note(req.profileSamples ? 'Protected' : 'Enable profile samples')
+              continue
+            }
+          } else if (
+            isRecordKind(kind) &&
+            profileSampleKeys.includes(keyOf(kind)) &&
+            !simulation(item.el)
+          ) {
+            note('Test profile only')
             continue
           }
           if (

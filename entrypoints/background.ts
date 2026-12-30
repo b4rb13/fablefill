@@ -63,6 +63,7 @@ async function run(cmd: Command, tab: chrome.tabs.Tab, panel?: PanelTarget): Pro
   ]
   const storedSite = data[siteKey] as Partial<SiteOptions> | undefined
   const site: SiteOptions = {
+    profileSamples: false,
     autoRefill: false,
     files: false,
     sandbox: false,

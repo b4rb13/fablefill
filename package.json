@@ -1,6 +1,6 @@
 {
   "name": "fablefill",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "license": "GPL-3.0-only",
   "repository": "github:b4rb13/fablefill",
@@ -19,7 +19,7 @@
     "test:locks": "node tests/locks.mjs && node tests/layout.mjs",
     "test:widgets": "node tests/widgets.mjs && node tests/repair.mjs",
     "test:brokerage": "node tests/brokerage.mjs && node tests/matrix.mjs",
-    "test:profile": "node tests/profile.mjs && node tests/profile.mjs --hosted",
+    "test:profile": "node tests/profile.mjs && node tests/profile.mjs --hosted && node tests/profile-samples.mjs",
     "measure": "node tests/measure.mjs",
     "build:extension": "node scripts/icons.mjs && wxt build && node scripts/package.mjs",
     "build:site": "npm run build:extension && node scripts/site.mjs",

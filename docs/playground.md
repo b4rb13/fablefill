@@ -100,10 +100,29 @@ On external development sites, enable **Test SSNs** for that origin only when ap
 
 Open [Full profile](https://fablefill.vercel.app/playground/#profile). The base form has the same 112 fields as a Fake Person Generator person export, plus confirmation of the email, password, full test SSN and final four digits. The optional **Include related profiles** adds 87 fields for address and phone formats, HR, student records, customer orders, social profiles and devices. Start with that option enabled for the 203-field run.
 
-1. Click **Fill empty fields** in Fablefill. On the public page, check **Add test values** in the Profile panel. The page uses the current synthetic profile to supply protected examples such as mock documents, test answers and a zero-only SSN. Uncheck it to remove the unchanged samples. This leaves your extension settings alone. On [localhost](http://127.0.0.1:5173/#profile), use the extension’s **Test SSNs** option with **Zeros only** instead.
+1. On the hosted form in Fablefill 1.1, open **Test options** in the popup or side panel. Enable **Profile samples** and **Test SSNs**, then choose **Fill empty fields**. The options are independent. You can turn them on after a partial fill and fill again. Leave the page’s **Add test values** off to test the extension alone. On [localhost](http://127.0.0.1:5173/#profile), the marked simulator already includes these samples.
 2. Expect **116 / 116** or **203 / 203**. Try editing a password, a salary bound, an order amount or the ZIP. **Find next issue** cycles through the remaining problems. When the form can calculate a correction from related fields, click **Use matching value** below the error.
 3. **Export 112-field JSON** downloads the base record as entered in the form. The popup's **Copy 112-field JSON** under the person's name copies the generated version. Both include a synthetic password and SHA-256 digest. Use only test data. The four extra checks and 87 optional fields stay out of this export.
 4. Try **New person**, **Refill form**, and **Undo**. Use **Reset** to clear the form. The active person lives in the extension and survives a page reset.
+
+With version 1.0, use the hosted page’s **Add test values** after filling. The page supplies the remaining examples, including a zero-only SSN. Turning that page option off removes its unchanged samples. Turning the extension option off only affects future fills. Use **Undo** to reverse a fill.
+
+### Use profile samples in your own test app
+
+Add `data-fablefill="simulation"` to a development form and use matching native controls. Only mark test environments you control. Enable **Profile samples** on each test origin. The setting starts off on hosted sites and is never shared through website groups.
+
+```html
+<form data-fablefill="simulation">
+  <label>Passport <input name="passport" autocomplete="off"></label>
+  <fieldset>
+    <legend>Online now</legend>
+    <label><input type="radio" name="online_now" value="Yes">Yes</label>
+    <label><input type="radio" name="online_now" value="No">No</label>
+  </fieldset>
+</form>
+```
+
+The field name and label must identify the same profile attribute. Leave autocomplete unset or use `off`. Subscription, notice, online and verification flags use plain Yes/No radio buttons or selects. The 2FA example is a fictional status. The password digest comes from the generated test password. Real login codes, agreements and signature authorizations stay manual.
 
 See the [field comparison and test notes](../research/profile-coverage.md) for the scope of the export, related generator pages and placeholder values.
 

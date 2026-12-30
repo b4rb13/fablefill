@@ -1,9 +1,17 @@
 import React from 'react'
 import { ChevronDown, SlidersHorizontal } from 'lucide-react'
-import { sandboxKinds, ssnKinds, type Field, type SiteOptions, type State } from '../../core/model'
+import {
+  loopback,
+  sandboxKinds,
+  ssnKinds,
+  type Field,
+  type SiteOptions,
+  type State,
+} from '../../core/model'
 import type { Send } from './main'
 
 export function off(f: Field, state: State) {
+  if (f.profileSample && !state.profileSamples) return 'Profile samples off'
   if (f.protected) return 'Protected'
   if (f.simulation && ['check', 'choice'].includes(f.kind) && state.answer === 'Manual') return 'Manual'
   if (f.file && !state.files) return 'Files off'
@@ -15,22 +23,28 @@ export function SiteControls({ state, send, fields }: { state: State; send: Send
   const set = (options: Partial<SiteOptions>) => send({ action: 'site', options })
   const files = !fields || fields.some((f) => f.file)
   const ssn = !fields || fields.some((f) => ssnKinds.includes(f.kind))
+  const zeroOnly = fields?.some((f) => f.zeroOnlySsn)
   const stripe = !fields || fields.some((f) => sandboxKinds.includes(f.kind))
+  const samples = fields?.filter((f) => f.profileSample).length ?? 0
   const answers = fields?.some((f) => f.simulation && (f.kind === 'choice' || f.kind === 'check'))
-  if (!files && !ssn && !stripe && !answers) return null
+  if (!files && !ssn && !stripe && !answers && !samples) return null
   const summary = [
+    samples > 0 &&
+      (state.profileSamples ? 'Samples on' : samples === 1 ? '1 sample off' : samples + ' samples off'),
     files && (state.files ? 'Files on' : 'Files off'),
-    ssn && (state.ssn ? (state.ssnFixture === 'zeros' ? 'SSN zeros' : 'SSN 999') : 'SSNs off'),
+    ssn &&
+      (state.ssn ? (zeroOnly || state.ssnFixture === 'zeros' ? 'SSN zeros' : 'SSN 999') : 'SSNs off'),
     stripe && (state.sandbox ? 'Cards on' : 'Cards off'),
     answers && (state.answer === 'Manual' ? 'Manual answers' : state.answer + ' + confirm'),
   ]
     .filter(Boolean)
     .join(' · ')
-  const toggle = (key: 'files' | 'sandbox' | 'ssn', name: string) => (
+  const toggle = (key: 'files' | 'sandbox' | 'ssn' | 'profileSamples', name: string) => (
     <label className="toggle">
       <input
         type="checkbox"
         data-option={key}
+        aria-describedby={key === 'profileSamples' ? 'profile-samples-help' : undefined}
         checked={state[key]}
         onChange={() => set({ [key]: !state[key] })}
       />
@@ -39,11 +53,20 @@ export function SiteControls({ state, send, fields }: { state: State; send: Send
   )
   const controls = (
     <div className="site">
+      {(fields ? samples > 0 : !loopback(state.origin)) && (
+        <div className="profile-samples">
+          {toggle('profileSamples', 'Profile samples')}
+          <p id="profile-samples-help">
+            Fill mock IDs, health history and account details on marked test forms.
+          </p>
+        </div>
+      )}
       {files && toggle('files', 'Attach sample files')}
       {ssn && (
         <div className="line">
           {toggle('ssn', 'Test SSNs')}
-          {state.ssn && (
+          {state.ssn && zeroOnly && <small>This form requires zeros</small>}
+          {state.ssn && !zeroOnly && (
             <label className="fixture">
               Test ID
               <select
@@ -78,7 +101,7 @@ export function SiteControls({ state, send, fields }: { state: State; send: Send
   )
   if (!fields) return controls
   return (
-    <details className="site-options">
+    <details className="site-options" open={samples > 0 || undefined}>
       <summary title="Test options for this site">
         <SlidersHorizontal size={15} />
         Test options

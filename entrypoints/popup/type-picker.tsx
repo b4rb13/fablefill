@@ -13,7 +13,12 @@ export function TypePicker({ field, state, send }: Props) {
   const [open, setOpen] = useState(false)
   const [creating, setCreating] = useState(false)
   const trigger = useRef<HTMLButtonElement>(null)
-  const fixed = field.protected || field.locked || field.kind === 'choice' || field.kind === 'check'
+  const fixed =
+    field.protected ||
+    field.profileSample ||
+    field.locked ||
+    field.kind === 'choice' ||
+    field.kind === 'check'
   const name = typeName(field.kind, state.customFields)
   const label = field.label || name
   return (

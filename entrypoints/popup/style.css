@@ -351,6 +351,10 @@ summary::-webkit-details-marker {
   font-size: 11.5px;
   margin-top: 3px;
 }
+.site .profile-samples p {
+  margin: 0 0 4px 23px;
+  color: var(--muted);
+}
 .workspace {
   overflow: hidden;
   flex: 1;
