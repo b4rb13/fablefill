@@ -19,7 +19,7 @@
     "test:locks": "node tests/locks.mjs && node tests/layout.mjs",
     "test:widgets": "node tests/widgets.mjs && node tests/repair.mjs",
     "test:brokerage": "node tests/brokerage.mjs && node tests/matrix.mjs",
-    "test:profile": "node tests/profile.mjs",
+    "test:profile": "node tests/profile.mjs && node tests/profile.mjs --hosted",
     "measure": "node tests/measure.mjs",
     "build:extension": "node scripts/icons.mjs && wxt build && node scripts/package.mjs",
     "build:site": "npm run build:extension && node scripts/site.mjs",

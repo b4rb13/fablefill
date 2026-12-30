@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import { testExtension } from './harness.mjs'
+const hosted = process.argv.includes('--hosted')
 await testExtension(
   async ({
     page,
@@ -17,7 +18,6 @@ await testExtension(
     body,
     evaluate,
     wait,
-    worker,
   }) => {
     const count = () => page.locator('.profile-tracker .count').innerText()
     const issues = () =>
@@ -35,13 +35,23 @@ await testExtension(
           progress,
           invalid,
           await page.locator('.profile-form small.error').allTextContents(),
-          (await body()).slice(0, 380),
         )
       assert.deepEqual(invalid, [])
       assert.match(progress, /^(\d+) \/ \1$/)
       console.log('PASS', label, progress)
     }
-    await page.goto(site + '#profile')
+    if (hosted) {
+      // Serve the built playground at a non-loopback HTTPS origin in CI.
+      const url = process.env.PROFILE_URL || 'https://playground.example/'
+      if (!process.env.PROFILE_URL)
+        await page.route(url + '**', async (route) => {
+          const response = await page.request.get(
+            site + new URL(route.request().url()).pathname.slice(1),
+          )
+          await route.fulfill({ response })
+        })
+      await page.goto(url + '#profile')
+    } else await page.goto(site + '#profile')
     await page.locator('.profile-form').waitFor()
     const requests = []
     page.on('request', (r) => requests.push(r.url()))
@@ -54,6 +64,16 @@ await testExtension(
     )
     await shot('popup-profile')
     await fill()
+    const samples = page.getByLabel('Add test values', { exact: true })
+    if (hosted) {
+      await closePopup()
+      assert.equal(await samples.isChecked(), false)
+      assert.deepEqual(await page.locator('.profile-form small.error').allTextContents(), [])
+      assert.equal(await get('ssn'), '')
+      assert.equal(await get('passport'), '')
+      assert.equal(await get('timezone'), referenceRecord.timezone)
+      await samples.check()
+    }
     await check('profile')
     await closePopup()
     const download = page.waitForEvent('download')
@@ -125,7 +145,25 @@ await testExtension(
     await undo()
     await check('undo generated profile update')
     assert.equal(await get('full_name'), original)
+    assert.equal(await get('driver_license'), record.driver_license)
+    assert.equal(await get('signature'), record.signature)
     await closePopup()
+    if (hosted) {
+      await input('signature').fill('Manual test signature')
+      await samples.uncheck()
+      await wait(async () => (await get('passport')) === '')
+      assert.equal(await input('online_now').and(page.locator(':checked')).count(), 0)
+      assert.equal(await get('signature'), 'Manual test signature')
+      assert.equal(await get('ssn'), '')
+      const next = page.getByRole('button', { name: 'Find next issue' })
+      await next.click()
+      assert.equal(await page.evaluate(() => document.activeElement.name), 'race')
+      await next.click()
+      assert.equal(await page.evaluate(() => document.activeElement.name), 'mother_maiden_name')
+      await samples.check()
+      await check('restored examples')
+      assert.equal(await get('signature'), 'Manual test signature')
+    }
     for (const name of [
       'confirm_password',
       'confirm_ssn',
@@ -140,6 +178,31 @@ await testExtension(
       const original = await get(name)
       await input(name).fill(name === 'average_order' ? '99999' : 'bad-value')
       assert((await issues()).includes(name === 'average_order' ? 'lifetime_spend' : name), name)
+      if (name === 'average_order') {
+        await page.getByRole('button', { name: /Use matching value for Lifetime spend/i }).click()
+        assert.equal(Number(await get('lifetime_spend')), 99999 * Number(await get('orders')))
+        await input(name).fill(original)
+        await page.getByRole('button', { name: /Use matching value for Lifetime spend/i }).click()
+      } else {
+        await input(name).locator('..').locator('.apply-match').click()
+        assert.equal(await get(name), original)
+      }
+    }
+    await check('repair confirmation, salary, name, digest and order errors')
+    await input('confirm_password').fill((await get('password')) + ' ')
+    assert((await issues()).includes('confirm_password'))
+    await input('confirm_password').locator('..').locator('.apply-match').click()
+    await input('annual_salary_range').fill('')
+    await page.getByRole('button', { name: 'Find next issue' }).click()
+    await input('annual_salary_range').locator('..').locator('.apply-match').click()
+    await check('exact password match and missing annual range')
+    for (const [name, bad] of [
+      ['id', '123'],
+      ['salary_range', '$5,000 - $4,000 / month'],
+    ]) {
+      const original = await get(name)
+      await input(name).fill(bad)
+      assert((await issues()).includes(name), name)
       await input(name).fill(original)
     }
     await page.getByRole('button', { name: 'Validate form' }).first().click()
@@ -157,7 +220,7 @@ await testExtension(
     await page.getByLabel('Include related profiles').uncheck()
     assert.equal(await count(), '116 / 116')
     await page.getByLabel('Include related profiles').check()
-    assert.equal(await count(), '116 / 203')
+    await wait(async () => (await count()) === (hosted ? '117 / 203' : '116 / 203'))
     await page.locator('.reset').click()
     assert.match(await count(), /^0 \/ /)
     await openPopup()
@@ -165,6 +228,30 @@ await testExtension(
     await check('one-click expanded form after reset')
     await undo()
     assert.match(await count(), /^0 \/ /)
+    if (hosted) {
+      await closePopup()
+      await samples.uncheck()
+      await openPopup()
+      await click('.site-options summary')
+      await click('[data-option=ssn]')
+      await fill()
+      await closePopup()
+      assert.equal(await get('ssn'), '000-00-0000')
+      assert.equal(await get('passport'), '')
+      await samples.check()
+      await check('hosted with extension test SSNs enabled')
+      await page.getByLabel('Include related profiles').uncheck()
+      await input('email').fill('edited@example.com')
+      await openPopup()
+      assert.match(await body(), /Fix fields \(1\)/)
+      await fill()
+      assert.equal(await get('confirm_email'), 'edited@example.com')
+      await check('extension repairs the confirmation of an edited email')
+      await closePopup()
+      await samples.uncheck()
+      await wait(async () => (await get('passport')) === '')
+      assert.equal(await get('ssn'), '000-00-0000')
+    }
     assert.deepEqual(requests, [])
     console.log('PASS validation, widths, reset, undo and no page requests')
   },

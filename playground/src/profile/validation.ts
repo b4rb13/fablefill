@@ -80,7 +80,6 @@ export const options: Partial<Record<Key, string[]>> = {
 }
 export const radios: Key[] = ['gender', 'subscribed', 'online_now', 'allow_notice', 'verified']
 export const patterns: Partial<Record<Key, string>> = {
-  id: '[0-9]{6}',
   middle_initial: '[A-Za-z]',
   zip: '[0-9]{5}',
   postcode: '[0-9]{5}',
@@ -120,6 +119,7 @@ export const hints: Partial<Record<Key, string>> = {
   benefits: 'Comma-separated list',
 }
 export const limits: Partial<Record<Key, [number, number, number?]>> = {
+  id: [100000, 999999],
   age: [18, 110],
   level: [1, 10],
   points: [0, 10000],
@@ -132,16 +132,26 @@ export async function passwordDigest(value: string) {
   const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value))
   return [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, '0')).join('')
 }
+function salaryBounds(value: string | undefined, period: 'month' | 'yr') {
+  const range = value?.trim().replace(period === 'month' ? /\s*\/\s*month$/i : /\s*\/\s*(yr|year)$/i, '')
+  const match = range?.match(/^\$?(\d+|\d{1,3}(?:,\d{3})+)\s*[-–]\s*\$?(\d+|\d{1,3}(?:,\d{3})+)$/)
+  if (!match) return
+  const pair = match.slice(1).map((n) => Number(n.replaceAll(',', '')))
+  if (pair[0] <= pair[1] && pair.every(Number.isSafeInteger)) return pair
+}
 export function issues(form: HTMLFormElement, v: Values, keys: Key[], digest: string) {
   const errors: Values = {}
+  const corrections: Values = {}
   const place = places.find(([, code]) => code === v.state)
   const digits = v.mobile?.replace(/\D/g, '')
+  const monthly = salaryBounds(v.salary_range, 'month')
+  const annual = salaryBounds(v.annual_salary_range, 'yr')
   const expected: Values = {
     confirm_password: v.password,
     confirm_email: v.email,
     confirm_ssn: v.ssn,
     ssn_last4: v.ssn?.slice(-4),
-    password_sha256: digest,
+    password_sha256: digest || undefined,
     age: v.birthday ? String(yearsOld(v.birthday)) : undefined,
     full_name:
       v.given_name && v.middle_initial && v.surname
@@ -156,23 +166,26 @@ export function issues(form: HTMLFormElement, v: Values, keys: Key[], digest: st
     digits,
     dashed: v.mobile,
     dotted: v.mobile?.replaceAll('-', '.'),
-    e164: digits ? '+' + v.country_code + digits : undefined,
+    e164: digits && v.country_code ? '+' + v.country_code + digits : undefined,
     area_code: digits?.slice(0, 3),
     domain: v.email?.split('@')[1],
     company_hq: v.city && v.state ? v.city + ', ' + v.state : undefined,
     os: v.system,
     full_address:
-      v.street && v.zip ? v.street + ', ' + v.city + ', ' + v.state + ' ' + v.zip : undefined,
+      v.street && v.city && v.state && v.zip
+        ? v.street + ', ' + v.city + ', ' + v.state + ' ' + v.zip
+        : undefined,
     handle: v.username ? '@' + v.username : undefined,
     lifetime_spend: v.orders && v.average_order ? String(+v.orders * +v.average_order) : undefined,
   }
   for (const k of keys) {
-    const value = v[k]?.trim()
+    const value = k === 'confirm_password' ? v[k] : v[k]?.trim()
     const el = form.elements.namedItem(k)
     if (!value) errors[k] = 'Required'
     else if (el instanceof HTMLInputElement && !el.validity.valid)
       errors[k] = hints[k] || 'Check the format or range.'
     else if (k === 'password' && value.length < 12) errors[k] = 'Enter at least 12 characters.'
+    else if (k === 'password_sha256' && v.password && !digest) errors[k] = 'Checking the password…'
     else if (expected[k] !== undefined && value !== expected[k])
       errors[k] =
         k === 'password_sha256'
@@ -195,22 +208,29 @@ export function issues(form: HTMLFormElement, v: Values, keys: Key[], digest: st
       errors[k] = 'Login must follow registration.'
     else if (k === 'last_order_date' && v.first_order_date && value < v.first_order_date)
       errors[k] = 'Check the order dates.'
-    else if (k === 'annual_salary_range' && v.salary_range) {
-      const bounds = (s: string) => s.replaceAll(',', '').match(/\d+/g)?.map(Number) ?? []
-      const monthly = bounds(v.salary_range),
-        annual = bounds(value)
+    else if (k === 'salary_range' && !monthly) errors[k] = 'Enter a range like $4,000 - $5,000.'
+    else if (
+      k === 'annual_salary_range' &&
+      (!annual || (monthly && annual.some((n, i) => monthly[i] * 12 !== n)))
+    ) {
+      errors[k] = 'Use 12 times each monthly bound.'
+    } else if (k === 'annual_salary' && annual && (+value < annual[0] || +value > annual[1])) {
+      errors[k] = 'Salary falls outside the range.'
+    }
+    if (k === 'annual_salary_range' && errors[k] && monthly)
+      expected[k] = monthly.map((n) => '$' + (n * 12).toLocaleString('en-US')).join(' - ') + ' / yr'
+    if (errors[k] && expected[k] && el instanceof HTMLInputElement) {
+      const candidate = el.cloneNode() as HTMLInputElement
+      candidate.value = expected[k]
       if (
-        monthly.length !== 2 ||
-        annual.length !== 2 ||
-        annual[0] > annual[1] ||
-        annual.some((n, i) => monthly[i] * 12 !== n)
+        candidate.validity.valid &&
+        candidate.value.length >= candidate.minLength &&
+        candidate.value !== el.value
       )
-        errors[k] = 'Use 12 times each monthly bound.'
-      else if (v.annual_salary && (+v.annual_salary < annual[0] || +v.annual_salary > annual[1]))
-        errors.annual_salary = 'Salary falls outside the range.'
+        corrections[k] = candidate.value
     }
   }
-  return errors
+  return { errors, corrections }
 }
 export function asJSON(v: Values) {
   return Object.fromEntries(

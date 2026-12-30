@@ -39,10 +39,10 @@ In **Preferences → General → Website groups**, create a group on the site wh
 | --- | --- |
 | [Custom controls](https://fablefill.vercel.app/playground/#widgets) | Open a calendar, repair a phone format and test a conditional visa branch. |
 | [Brokerage application](https://fablefill.vercel.app/playground/#brokerage) | Add a trusted contact, test salary ranges and attach sample images and PDFs. |
-| [Full profile](https://fablefill.vercel.app/playground/#profile) | Enable related profiles for 203 fields and compare the 112-field JSON export. |
+| [Full profile](https://fablefill.vercel.app/playground/#profile) | Enable related profiles, fill with Fablefill, then choose **Add test values** to complete all 203 checks. |
 | [Custom fields](https://fablefill.vercel.app/playground/#custom) | Reuse a tenant ID and match two invitation codes. |
 
-The [walkthrough for all 12 forms](docs/playground.md) covers setup, validation, recovery and limitations. Automatic test declarations and some sensitive profile fixtures are restricted to marked simulations on localhost. On the public playground those controls require manual input.
+The [walkthrough for all 12 forms](docs/playground.md) covers setup, validation, recovery and limitations. The extension handles test declarations and sensitive profile examples only in marked simulations on localhost. On the public Full profile form, the page can supply those samples with your permission. Other public forms still need manual answers.
 
 ## Privacy and limits
 

@@ -98,10 +98,10 @@ On external development sites, enable **Test SSNs** for that origin only when ap
 
 ## Try the full person profile
 
-Open [Full profile](http://127.0.0.1:5173/#profile). The base form has the same 112 fields as a Fake Person Generator person export, plus confirmation of the email, password, full test SSN and final four digits. The optional **Include related profiles** adds 87 fields for address and phone formats, HR, student records, customer orders, social profiles and devices. Start with that option enabled for the 203-field run.
+Open [Full profile](https://fablefill.vercel.app/playground/#profile). The base form has the same 112 fields as a Fake Person Generator person export, plus confirmation of the email, password, full test SSN and final four digits. The optional **Include related profiles** adds 87 fields for address and phone formats, HR, student records, customer orders, social profiles and devices. Start with that option enabled for the 203-field run.
 
-1. Open the extension, enable **Test SSNs**, select **Zeros only**, and click **Fill empty fields**. File and card switches are independent. The regular profile needs neither.
-2. Expect **116 / 116** or **203 / 203**. Open any section to inspect its controls. Try changing the password, a salary bound, an order amount, or the ZIP to see related checks fail. Use **Find next issue** to jump to a problem.
+1. Click **Fill empty fields** in Fablefill. On the public page, check **Add test values** in the Profile panel. The page uses the current synthetic profile to supply protected examples such as mock documents, test answers and a zero-only SSN. Uncheck it to remove the unchanged samples. This leaves your extension settings alone. On [localhost](http://127.0.0.1:5173/#profile), use the extension’s **Test SSNs** option with **Zeros only** instead.
+2. Expect **116 / 116** or **203 / 203**. Try editing a password, a salary bound, an order amount or the ZIP. **Find next issue** cycles through the remaining problems. When the form can calculate a correction from related fields, click **Use matching value** below the error.
 3. **Export 112-field JSON** downloads the base record as entered in the form. The popup's **Copy 112-field JSON** under the person's name copies the generated version. Both include a synthetic password and SHA-256 digest. Use only test data. The four extra checks and 87 optional fields stay out of this export.
 4. Try **New person**, **Refill form**, and **Undo**. Use **Reset** to clear the form. The active person lives in the extension and survives a page reset.
 
@@ -177,4 +177,4 @@ Run `npm run test:appearance` to check all 12 combinations, keyboard selection a
 
 Run `npm run test:brokerage` for the long application and eight-profile matrix alone. Use `npm run measure` to measure the first fill with both optional sections enabled. It writes a versioned JSON summary and screenshots under `test-results/`. To compare a prior build against the same playground, set `FABLEFILL_BUILD` to its unpacked extension folder.
 
-Run `npm run test:profile` for the full profile alone. To compare the generated export's field names and JSON types against a reference, set the optional `PROFILE_SCHEMA` environment variable to the reference file's absolute path before running that test. The test reads the file locally. It never imports the reference person's data into the extension.
+Run `npm run test:profile` to exercise both localhost and a simulated public origin using the local build. To compare the generated export's field names and JSON types against a reference, set the optional `PROFILE_SCHEMA` environment variable to the reference file's absolute path before running that test. The test reads the file locally. It never imports the reference person's data into the extension.

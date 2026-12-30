@@ -24,8 +24,34 @@ import {
   type Key,
   type Values,
 } from './validation'
+import { syncSamples } from './samples'
 import './profile.css'
 
+const hosted = !loopback(location.origin)
+// Names such as "orders" and "domain" have several plausible meanings on an
+// ordinary website. Ask for the precise generated value for this schema.
+const exactFields = new Set<Key>([
+  'id',
+  'full_name',
+  'telephone',
+  'country_code',
+  'employment_status',
+  'salary_range',
+  'level',
+  'friends',
+  'system',
+  'digits',
+  'prefix',
+  'domain',
+  'school',
+  'grade',
+  'orders',
+  'returns',
+  'handle',
+  'category',
+  'version',
+  'serial',
+])
 const copies: Partial<Record<RecordKey, Key[]>> = {
   email: ['confirm_email'],
   password: ['confirm_password'],
@@ -36,15 +62,27 @@ const groups = Object.entries({ ...personSections, ...extraSections }).map(([tit
   id: 'profile-part-' + i,
   keys: keys.flatMap<Key>((key) => [key, ...(copies[key] ?? [])]),
 }))
-const labelFor = (k: Key) =>
-  k in confirmations ? confirmations[k as keyof typeof confirmations] : recordLabel(k as RecordKey)
+function labelFor(k: Key) {
+  if (k === 'timezone') return 'Time zone (UTC offset)'
+  return k in confirmations
+    ? confirmations[k as keyof typeof confirmations]
+    : recordLabel(k as RecordKey)
+}
 const description: Record<string, string> = {
   Contact: 'All provider aliases use reserved example domains. No inbox is created.',
   Account: 'Use generated test credentials only. The digest is checked locally.',
   Documents: 'Use zeros for the SSN and clearly marked test references for documents.',
   Device: 'The VIN and IMEI fields accept labeled placeholders only.',
 }
-const Field = React.memo(function Field({ name, error }: { name: Key; error?: string }) {
+const Field = React.memo(function Field({
+  name,
+  error,
+  correction,
+}: {
+  name: Key
+  error?: string
+  correction?: string
+}) {
   const id = 'record-' + name,
     label = labelFor(name),
     type = typeOf(name)
@@ -52,6 +90,7 @@ const Field = React.memo(function Field({ name, error }: { name: Key; error?: st
   const props = {
     name,
     id,
+    'data-fake': hosted && exactFields.has(name) ? 'record.' + name : undefined,
     required: true,
     'aria-invalid': !!error,
     'aria-describedby': message ? id + '-hint' : undefined,
@@ -113,6 +152,23 @@ const Field = React.memo(function Field({ name, error }: { name: Key; error?: st
           {message}
         </small>
       )}
+      {error && correction && (
+        <button
+          type="button"
+          className="apply-match"
+          aria-label={'Use matching value for ' + label}
+          onClick={(e) => {
+            const control = e.currentTarget.form!.elements.namedItem(name)
+            if (control instanceof HTMLInputElement) {
+              control.value = correction
+              control.dispatchEvent(new Event('input', { bubbles: true }))
+              control.focus()
+            }
+          }}
+        >
+          Use matching value
+        </button>
+      )}
     </div>
   )
 })
@@ -125,25 +181,42 @@ export function ProfileForm() {
     [expanded, expand] = useState(false)
   const [submitted, submit] = useState(false),
     [values, set] = useState<Values>({}),
-    [digest, hash] = useState('')
+    [hashed, hash] = useState({ password: '', digest: '' })
+  const digest = hashed.password === values.password ? hashed.digest : ''
   const [version, reset] = useState(0)
+  const [samples, enableSamples] = useState(false)
+  const supplied = useRef<Values>({})
+  const lastIssue = useRef<Key | undefined>(undefined)
   const form = useRef<HTMLFormElement>(null)
   const active = extended ? groups : groups.slice(0, Object.keys(personSections).length)
   const keys = active.flatMap((g) => g.keys)
+  // Undo can restore the GUID before the original first name, state or password.
+  useEffect(() => {
+    if (!hosted || (!samples && !Object.keys(supplied.current).length)) return
+    const request = new AbortController()
+    const node = form.current!
+    syncSamples(node, samples, supplied.current, request.signal).then((next) => {
+      if (request.signal.aborted) return
+      supplied.current = next
+      set(Object.fromEntries(new FormData(node)) as Values)
+    })
+    return () => request.abort()
+  }, [samples, values.guid, values.given_name, values.state, values.password, extended, version])
   useEffect(() => {
     let current = true
-    if (values.password)
-      passwordDigest(values.password).then((s) => {
-        if (current) hash(s)
+    const password = values.password
+    if (password)
+      passwordDigest(password).then((digest) => {
+        if (current) hash({ password, digest })
       })
-    else hash('')
+    else hash({ password: '', digest: '' })
     return () => {
       current = false
     }
   }, [values.password])
-  const errors = form.current
+  const { errors, corrections } = form.current
     ? issues(form.current, values, keys, digest)
-    : Object.fromEntries(keys.map((k) => [k, 'Required']))
+    : { errors: Object.fromEntries(keys.map((k) => [k, 'Required'])), corrections: {} as Values }
   const pending = keys.filter((k) => errors[k as Key])
   const complete = keys.length - pending.length
   function update(e: React.FormEvent<HTMLFormElement>) {
@@ -152,7 +225,11 @@ export function ProfileForm() {
   }
   function validate() {
     submit(true)
-    if (pending.length) goTo(form.current!.querySelector('[name="' + pending[0] + '"]'))
+    if (!pending.length) return
+    const index = lastIssue.current ? pending.indexOf(lastIssue.current) : -1
+    const next = pending[(index + 1) % pending.length]
+    lastIssue.current = next
+    goTo(form.current!.querySelector('[name="' + next + '"]'))
   }
   function download() {
     const href = URL.createObjectURL(
@@ -172,6 +249,7 @@ export function ProfileForm() {
         ref={form}
         key={version}
         className="broker profile-form"
+        id="full-profile"
         data-fablefill="simulation"
         name="full-profile"
         aria-label="Full person profile"
@@ -193,6 +271,8 @@ export function ProfileForm() {
               className="reset"
               onClick={() => {
                 reset((x) => x + 1)
+                supplied.current = {}
+                lastIssue.current = undefined
                 set({})
                 submit(false)
               }}
@@ -219,9 +299,11 @@ export function ProfileForm() {
           </label>
           <div className="simulation">
             <ShieldCheck size={17} />
-            {loopback(location.origin)
+            {!hosted
               ? 'Local test only. Use synthetic data throughout.'
-              : 'Use synthetic data only. Some sensitive fields require manual input here. Run the playground on localhost to autofill the full profile.'}
+              : samples
+                ? 'Use synthetic data only. The playground adds test values when you fill a profile. Your manual entries stay in place.'
+                : 'Use synthetic data only. Fill with Fablefill, then choose “Add test values” in Profile to complete the protected fields.'}
           </div>
           {submitted && !pending.length && (
             <p className="ok" role="status">
@@ -244,7 +326,12 @@ export function ProfileForm() {
             {description[group.title] && <p className="desc">{description[group.title]}</p>}
             <div className="grid">
               {group.keys.map((k) => (
-                <Field key={k} name={k} error={submitted || values[k] ? errors[k] : undefined} />
+                <Field
+                  key={k}
+                  name={k}
+                  error={submitted || values[k] ? errors[k] : undefined}
+                  correction={corrections[k]}
+                />
               ))}
             </div>
           </section>
@@ -279,6 +366,34 @@ export function ProfileForm() {
             </span>
           </div>
           <progress value={complete} max={keys.length} aria-label="Completed fields" />
+          {hosted && (
+            <div className="profile-samples">
+              <label className="check">
+                <input
+                  type="checkbox"
+                  form="full-profile"
+                  checked={samples}
+                  onChange={(e) => enableSamples(e.target.checked)}
+                  aria-describedby="sample-help"
+                />
+                Add test values
+              </label>
+              <p id="sample-help">
+                This page fills protected examples, including mock IDs, test answers and a zero-only SSN.
+              </p>
+            </div>
+          )}
+          <button className="primary" onClick={validate}>
+            {pending.length ? 'Find next issue' : 'Validate form'}
+            <ArrowRight size={15} />
+          </button>
+          <button className="download" onClick={download} disabled={!available}>
+            <Download size={15} />
+            Export 112-field JSON
+          </button>
+          {available && (
+            <p>Includes the test password and digest. Extra sections stay in the playground.</p>
+          )}
           {active.map((g) => {
             const missing = g.keys.filter((k) => errors[k as Key])
             return (
@@ -301,17 +416,6 @@ export function ProfileForm() {
               </button>
             )
           })}
-          <button className="primary" onClick={validate}>
-            {pending.length ? 'Find next issue' : 'Validate form'}
-            <ArrowRight size={15} />
-          </button>
-          <button className="download" onClick={download} disabled={!available}>
-            <Download size={15} />
-            Export 112-field JSON
-          </button>
-          {available && (
-            <p>Includes the test password and digest. Extra sections stay in the playground.</p>
-          )}
         </section>
       </aside>
     </>

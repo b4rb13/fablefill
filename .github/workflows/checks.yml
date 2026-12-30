@@ -30,3 +30,4 @@ jobs:
           done
           npm run test:site
           node tests/groups.mjs
+          npm run test:profile
