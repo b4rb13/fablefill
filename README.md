@@ -5,7 +5,7 @@
 <p align="center">Fill test forms in Chrome with one consistent synthetic person.</p>
 <p align="center">
   <a href="https://fablefill.vercel.app/">Try the demo</a> ·
-  <a href="https://fablefill.vercel.app/#install">Install v1.1.0</a> ·
+  <a href="https://fablefill.vercel.app/#install">Install v1.1.1</a> ·
   <a href="https://fablefill.vercel.app/playground/">Open the playground</a> ·
   <a href="https://github.com/sponsors/b4rb13">Sponsor</a>
 </p>
@@ -16,14 +16,14 @@ Fablefill is a free Chrome extension for developers and testers. Use the same na
 
 ## Try it in a minute
 
-1. [Download the 1.1.0 ZIP](https://fablefill.vercel.app/fablefill-1.1.0.zip) and extract it into a folder you plan to keep.
+1. [Download the 1.1.1 ZIP](https://fablefill.vercel.app/fablefill-1.1.1.zip) and extract it into a folder you plan to keep.
 2. In Chrome 116 or later, open `chrome://extensions`. Enable **Developer mode**, choose **Load unpacked**, and select the folder containing `manifest.json`.
 3. Pin Fablefill in Chrome’s Extensions menu. Open [Account signup](https://fablefill.vercel.app/playground/#signup) and choose **Fill empty fields**. All six checks should turn green.
 4. Edit a name and lock the email. Choose **New person** and **Refill form**. The edited name and locked email stay in place. Choose **Undo** to return to the previous fill.
 
 Prefer to see the page as you fill it? Choose **Preferences → General → Side panel**. For keyboard shortcuts use **Alt+Shift+F** to fill and **Alt+Shift+U** to undo. On macOS use Option in place of Alt.
 
-**New in [1.1.0](https://github.com/b4rb13/fablefill/releases/tag/v1.1.0)** — Enable **Test options → Profile samples** to fill mock IDs, health history and account details on marked test forms. The setting stays with the site. [Try all 203 fields](https://fablefill.vercel.app/playground/#profile) or [set up your own test form](docs/playground.md#use-profile-samples-in-your-own-test-app).
+**New in [1.1.1](https://github.com/b4rb13/fablefill/releases/tag/v1.1.1)** — Try the [brokerage simulation](https://fablefill.vercel.app/playground/#brokerage). Turn on **Test options → Profile samples** to add a trusted contact, answer three disclosures and check both test confirmations. Undo keeps the contact section open if you edited or locked a field.
 
 ## Set up your app once
 
@@ -40,11 +40,11 @@ In **Preferences → General → Website groups**, create a group on the site wh
 | Scenario | What to try |
 | --- | --- |
 | [Custom controls](https://fablefill.vercel.app/playground/#widgets) | Open a calendar, repair a phone format and test a conditional visa branch. |
-| [Brokerage application](https://fablefill.vercel.app/playground/#brokerage) | Add a trusted contact, test salary ranges and attach sample images and PDFs. |
+| [Brokerage application](https://fablefill.vercel.app/playground/#brokerage) | Enable **Profile samples**, **Attach sample files** and **Test SSNs** for 51 checks. Choose **Yes + confirm** and add a mailing address for [all 61 checks](docs/playground.md#try-the-full-brokerage-application). |
 | [Full profile](https://fablefill.vercel.app/playground/#profile) | Enable related profiles for 203 checks. In 1.1, turn on **Profile samples** and **Test SSNs** before filling. In 1.0, use the page’s **Add test values** after filling. |
 | [Custom fields](https://fablefill.vercel.app/playground/#custom) | Reuse a tenant ID and match two invitation codes. |
 
-The [walkthrough for all 12 forms](docs/playground.md) covers setup, validation, recovery and limitations. **Profile samples** is an opt-in for recognized fields on marked test forms. Each site has its own setting, even in a website group. General test declarations still require a marked simulation on localhost.
+The [walkthrough for all 12 forms](docs/playground.md) covers setup, validation, recovery and limitations. **Profile samples** recognizes specific fields on [marked test forms](docs/playground.md#use-profile-samples-in-your-own-test-app). It starts off on hosted sites and on for localhost. Each site remembers its own setting, even in a website group. Agreements on ordinary sites stay manual.
 
 ## Privacy and limits
 
@@ -54,7 +54,7 @@ Fablefill reads forms in the active tab after you invoke it. It uses local rules
 
 ## Build and test
 
-Use Node.js 24 and npm. To reproduce the current download, check out [v1.1.0](https://github.com/b4rb13/fablefill/tree/v1.1.0).
+Use Node.js 24 and npm. To reproduce the current download, check out [v1.1.1](https://github.com/b4rb13/fablefill/tree/v1.1.1).
 
 ```sh
 npm ci

@@ -27,7 +27,7 @@ const exercises = [
   [
     'Brokerage onboarding',
     'brokerage',
-    'Explore conditional disclosures, financial ranges and uploads.',
+    'Add a trusted contact and try all 61 checks with disclosure follow-ups.',
   ],
   [
     'Full profile',
@@ -236,8 +236,8 @@ function Landing() {
                 <br /> in Chrome.
               </h2>
               <p>
-                Install the unpacked extension in Chrome 116 or newer. Version {version} adds optional
-                profile samples for test forms.
+                Install the unpacked extension in Chrome 116 or newer. Version {version} adds trusted
+                contacts and disclosure answers to the brokerage simulation.
               </p>
               <a className="btn blue" href={'/fablefill-' + version + '.zip'} download>
                 <Download />
@@ -308,6 +308,10 @@ function Landing() {
             </div>
             <div>
               {[
+                [
+                  'How do I fill the brokerage application?',
+                  'In Test options, turn on Profile samples, Attach sample files and Test SSNs. Choose No + confirm and fill for 51 checks, including a trusted contact and both test confirmations. For all 61 checks, start fresh, select Send mail to a different address and choose Yes + confirm. Choose Manual to answer the questions yourself.',
+                ],
                 [
                   'How do I fill all 203 profile fields?',
                   'Open Full profile and check Include related profiles. In Fablefill 1.1, open Test options, enable Profile samples and Test SSNs, then choose Fill empty fields. In 1.0, fill first and choose Add test values on the page.',

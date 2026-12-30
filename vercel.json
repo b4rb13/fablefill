@@ -4,6 +4,13 @@
   "installCommand": "npm ci",
   "outputDirectory": "site/dist",
   "cleanUrls": true,
+  "redirects": [
+    {
+      "source": "/fablefill-1.1.0.zip",
+      "destination": "https://github.com/b4rb13/fablefill/releases/download/v1.1.0/fablefill-1.1.0.zip",
+      "permanent": true
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",

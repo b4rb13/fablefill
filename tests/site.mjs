@@ -72,7 +72,16 @@ try {
   const guide = page.locator('details').filter({ hasText: '203 profile fields' })
   await guide.locator('summary').click()
   assert.match(await guide.locator('p').innerText(), /Profile samples and Test SSNs/)
-  console.log('PASS versioned download, source, release notes and Full profile walkthrough')
+  const brokerage = page.locator('details').filter({ hasText: 'fill the brokerage application' })
+  await brokerage.locator('summary').click()
+  const steps = await brokerage.locator('p').innerText()
+  assert.match(steps, /Profile samples, Attach sample files and Test SSNs/)
+  assert.match(steps, /No \+ confirm.*51 checks.*61 checks.*Yes \+ confirm/)
+  assert.equal(
+    await page.getByRole('link', { name: /Brokerage onboarding/ }).getAttribute('href'),
+    '/playground/#brokerage',
+  )
+  console.log('PASS versioned download, source, release notes, brokerage and Full profile walkthroughs')
   const response = await page.request.get('/fablefill-' + version + '.zip')
   assert(response.ok())
   const zip = unzipSync(await response.body())
