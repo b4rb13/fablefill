@@ -1,0 +1,32 @@
+name: Checks
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build:site
+      - run: npx vite build playground
+      - run: npx playwright install --with-deps chromium
+      - name: Test the website and website groups in Chromium
+        run: |
+          npm run preview:site &
+          npm run preview &
+          for port in 4173 5173
+          do
+            curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 1 "http://127.0.0.1:$port/" -o /dev/null
+          done
+          npm run test:site
+          node tests/groups.mjs

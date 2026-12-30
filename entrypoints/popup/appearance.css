@@ -1,0 +1,322 @@
+/* Each theme also paints its own swatch in Preferences. */
+[data-theme='Light'] {
+  color-scheme: light;
+  --paper: #ffffff;
+  --ink: #152037;
+  --text: #344159;
+  --muted: #596880;
+  --rule: #e3e8ef;
+  --edge: #cbd3e0;
+  --wash: #f6f8fb;
+  --hover: #edf1f7;
+  --action: #2c52df;
+  --accent: #2147c9;
+  --on-action: #ffffff;
+  --pale: #eef3ff;
+  --selected: #dae6ff;
+  --green: #137358;
+  --warning: #a23911;
+  --star: #aa5700;
+}
+
+[data-theme='Dark'] {
+  color-scheme: dark;
+  --paper: #15181e;
+  --ink: #f2f5fb;
+  --text: #d9e1ef;
+  --muted: #a7b4c8;
+  --rule: #2d343f;
+  --edge: #445064;
+  --wash: #1e232c;
+  --hover: #2a313e;
+  --action: #97b6ff;
+  --accent: #aec8ff;
+  --on-action: #112552;
+  --pale: #202e48;
+  --selected: #304469;
+  --green: #72dcb1;
+  --warning: #ffac86;
+  --star: #f6c66e;
+}
+
+[data-theme='Sage'] {
+  color-scheme: light;
+  --paper: #fafbf6;
+  --ink: #172f26;
+  --text: #344d42;
+  --muted: #54685d;
+  --rule: #dfe7dc;
+  --edge: #bdcfc1;
+  --wash: #eef3ea;
+  --hover: #e3ecdf;
+  --action: #19674c;
+  --accent: #0b5a40;
+  --on-action: #ffffff;
+  --pale: #e1f2e7;
+  --selected: #c4e6d2;
+  --green: #176365;
+  --warning: #993d18;
+  --star: #945514;
+}
+
+[data-theme='Dusk'] {
+  color-scheme: dark;
+  --paper: #211c2d;
+  --ink: #f9f3ff;
+  --text: #e9ddf5;
+  --muted: #c1b1d0;
+  --rule: #393147;
+  --edge: #5e506f;
+  --wash: #2b2539;
+  --hover: #393049;
+  --action: #cfafff;
+  --accent: #dbbfff;
+  --on-action: #312044;
+  --pale: #382b4c;
+  --selected: #503969;
+  --green: #88decb;
+  --warning: #ffb08f;
+  --star: #ffcd83;
+}
+
+.popup {
+  --action-hover: color-mix(in srgb, var(--action) 89%, var(--ink));
+  --inactive: color-mix(in srgb, var(--muted) 66%, var(--paper));
+  --warning-bg: color-mix(in srgb, var(--warning) 9%, var(--paper));
+}
+
+.preferences {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.appearance {
+  overflow-y: auto;
+  padding: var(--gutter);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.appearance fieldset {
+  min-width: 0;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.appearance legend,
+.appearance h2 {
+  font-size: 14px;
+  font-weight: 630;
+  line-height: 20px;
+  padding: 0;
+  margin: 0 0 8px;
+  letter-spacing: -0.02em;
+}
+.theme-options,
+.style-options {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 8px;
+}
+.appearance label {
+  position: relative;
+  cursor: pointer;
+  color: var(--text);
+  font-weight: 560;
+  font-size: 12.5px;
+  border: 1px solid var(--edge);
+  border-radius: 9px;
+}
+.appearance input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+.appearance label:hover {
+  border-color: var(--muted);
+}
+.appearance label:has(:checked) {
+  color: var(--accent);
+  border-color: var(--action);
+  box-shadow: inset 0 0 0 1px var(--action);
+  background: var(--pale);
+}
+.appearance label:has(:focus-visible) {
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
+}
+.theme-options label {
+  padding: 4px;
+}
+.swatch,
+.choice-name,
+.style-options label {
+  display: flex;
+  align-items: center;
+}
+.swatch {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  color: var(--ink);
+  height: 44px;
+  border-radius: 5px;
+  padding: 0 8px;
+  gap: 4px;
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+}
+.swatch span {
+  margin-right: auto;
+}
+.swatch i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--selected);
+}
+.swatch i:last-child {
+  background: var(--action);
+}
+.choice-name {
+  justify-content: space-between;
+  padding: 6px 4px 2px;
+}
+.choice-name svg {
+  stroke-width: 2.6;
+}
+.style-options label {
+  gap: 7px;
+  justify-content: center;
+  min-height: 38px;
+}
+.preview {
+  border: 1px solid var(--edge);
+  border-radius: 9px;
+  overflow: hidden;
+}
+.appearance p {
+  text-align: center;
+}
+.appearance .warn button {
+  text-decoration: underline;
+}
+@media (max-height: 525px) {
+  .appearance {
+    gap: 12px;
+    padding-block: 12px;
+  }
+}
+
+/* Minimal keeps each control available, with the status inline when it fits. */
+[data-style='Minimal'] {
+  --gutter: 14px;
+  & header,
+  & .filters {
+    height: 39px;
+  }
+  & .person {
+    background: var(--paper);
+    padding-block: 7px;
+  }
+  & .person .initials {
+    display: none;
+  }
+  & .identity strong {
+    font-size: 14px;
+  }
+  & .primary,
+  & .secondary,
+  & select,
+  & .picker,
+  & .icon,
+  & .preview,
+  & .appearance label {
+    border-radius: 4px;
+  }
+  & .filters > button span {
+    background: none;
+    padding: 0;
+    min-width: 0;
+  }
+  & .field {
+    min-height: 38px;
+    padding-block: 2px;
+  }
+  & .locate {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 9px;
+    justify-content: flex-start;
+  }
+  & .locate small {
+    margin: 0;
+    font-size: 11px;
+  }
+  & .picker {
+    background: transparent;
+  }
+  & .actions button {
+    height: 36px;
+  }
+  & footer {
+    padding-block: 6px;
+  }
+  & .value {
+    padding-block: 6px;
+  }
+  & .prefs {
+    gap: 10px;
+  }
+}
+
+/* Rounded separates rows and softens the actions while keeping columns aligned. */
+[data-style='Rounded'] {
+  & .primary,
+  & .secondary,
+  & .icon,
+  & .style-options label {
+    border-radius: 24px;
+  }
+  & .theme-options label,
+  & .preview,
+  & .filters > button span {
+    border-radius: 14px;
+  }
+  & .swatch,
+  & select,
+  & .picker,
+  & .prefs input:not([type='checkbox']) {
+    border-radius: 10px;
+  }
+  & .field,
+  & .value {
+    margin: 7px 10px;
+    border: 0;
+    background: var(--wash);
+    border-radius: 14px;
+    padding: 7px 6px 7px 12px;
+  }
+  & .value {
+    width: calc(100% - 20px);
+    padding: 12px;
+  }
+  & .field[data-locked='true'] {
+    background: var(--pale);
+  }
+  & .field:hover:not([data-locked='true']),
+  & .value:hover {
+    background: var(--hover);
+  }
+  & .picker:enabled {
+    background: var(--paper);
+  }
+  & .person {
+    padding-block: 14px;
+  }
+}

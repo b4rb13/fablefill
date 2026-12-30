@@ -1,0 +1,102 @@
+@font-face {
+  font-family: Inter;
+  src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  color: #182238;
+  font:
+    14px/1.5 Inter,
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.015em;
+  -webkit-font-smoothing: antialiased;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+button,
+a,
+select {
+  cursor: pointer;
+}
+button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  background: none;
+  border: none;
+  padding: 0;
+  font-weight: 540;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+button,
+a {
+  transition:
+    background 0.15s,
+    color 0.15s,
+    box-shadow 0.15s;
+}
+button:focus-visible,
+a:focus-visible,
+summary:focus-visible {
+  outline: 3px solid #93b5ff;
+  outline-offset: 2px;
+}
+svg {
+  flex: none;
+  stroke-width: 1.8;
+}
+p,
+h1,
+h2,
+h3 {
+  margin: 0;
+}
+h1,
+h2,
+h3 {
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+  font-weight: 630;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 20px;
+  font-weight: 710;
+  letter-spacing: -0.05em;
+  color: #17203a;
+}
+.brand img {
+  width: 32px;
+}
+.primary {
+  border-radius: 9px;
+  background: #3159ee;
+  color: white;
+  padding: 11px 18px;
+  font-weight: 570;
+  box-shadow:
+    inset 0 0 0 1px #082fb63d,
+    0 2px 4px #234bd41f;
+}
+.primary:hover:enabled {
+  background: #2347d5;
+}

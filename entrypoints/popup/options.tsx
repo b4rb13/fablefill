@@ -1,0 +1,91 @@
+import React from 'react'
+import { ChevronDown, SlidersHorizontal } from 'lucide-react'
+import { sandboxKinds, ssnKinds, type Field, type SiteOptions, type State } from '../../core/model'
+import type { Send } from './main'
+
+export function off(f: Field, state: State) {
+  if (f.protected) return 'Protected'
+  if (f.simulation && ['check', 'choice'].includes(f.kind) && state.answer === 'Manual') return 'Manual'
+  if (f.file && !state.files) return 'Files off'
+  if (ssnKinds.includes(f.kind) && !state.ssn) return 'Test SSNs off'
+  if (sandboxKinds.includes(f.kind) && !state.sandbox) return 'Sandbox off'
+}
+
+export function SiteControls({ state, send, fields }: { state: State; send: Send; fields?: Field[] }) {
+  const set = (options: Partial<SiteOptions>) => send({ action: 'site', options })
+  const files = !fields || fields.some((f) => f.file)
+  const ssn = !fields || fields.some((f) => ssnKinds.includes(f.kind))
+  const stripe = !fields || fields.some((f) => sandboxKinds.includes(f.kind))
+  const answers = fields?.some((f) => f.simulation && (f.kind === 'choice' || f.kind === 'check'))
+  if (!files && !ssn && !stripe && !answers) return null
+  const summary = [
+    files && (state.files ? 'Files on' : 'Files off'),
+    ssn && (state.ssn ? (state.ssnFixture === 'zeros' ? 'SSN zeros' : 'SSN 999') : 'SSNs off'),
+    stripe && (state.sandbox ? 'Cards on' : 'Cards off'),
+    answers && (state.answer === 'Manual' ? 'Manual answers' : state.answer + ' + confirm'),
+  ]
+    .filter(Boolean)
+    .join(' · ')
+  const toggle = (key: 'files' | 'sandbox' | 'ssn', name: string) => (
+    <label className="toggle">
+      <input
+        type="checkbox"
+        data-option={key}
+        checked={state[key]}
+        onChange={() => set({ [key]: !state[key] })}
+      />
+      {name}
+    </label>
+  )
+  const controls = (
+    <div className="site">
+      {files && toggle('files', 'Attach sample files')}
+      {ssn && (
+        <div className="line">
+          {toggle('ssn', 'Test SSNs')}
+          {state.ssn && (
+            <label className="fixture">
+              Test ID
+              <select
+                aria-label="Test ID"
+                value={state.ssnFixture}
+                onChange={(e) => set({ ssnFixture: e.target.value as SiteOptions['ssnFixture'] })}
+              >
+                <option value="zeros">Zeros only</option>
+                <option value="reserved">999-12-3456</option>
+              </select>
+            </label>
+          )}
+        </div>
+      )}
+      {stripe && toggle('sandbox', 'Stripe sandbox cards')}
+      {answers && (
+        <label className="answer">
+          Test answers
+          <select
+            aria-label="Test answers"
+            value={state.answer}
+            onChange={(e) => set({ answer: e.target.value as SiteOptions['answer'] })}
+          >
+            <option value="No">No + confirm</option>
+            <option value="Yes">Yes + confirm</option>
+            <option value="Manual">Manual</option>
+          </select>
+        </label>
+      )}
+      <p>Saved for this site.{files ? ' Pages may upload files immediately.' : ''}</p>
+    </div>
+  )
+  if (!fields) return controls
+  return (
+    <details className="site-options">
+      <summary title="Test options for this site">
+        <SlidersHorizontal size={15} />
+        Test options
+        <span title={summary}>{summary}</span>
+        <ChevronDown size={15} />
+      </summary>
+      {controls}
+    </details>
+  )
+}

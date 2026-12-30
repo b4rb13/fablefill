@@ -1,0 +1,11 @@
+{
+  "extends": "./.wxt/tsconfig.json",
+  "compilerOptions": {
+    "strict": true,
+    "jsx": "react-jsx",
+    "types": ["chrome", "vite/client"],
+    "noUncheckedIndexedAccess": false,
+    "noEmit": true
+  },
+  "include": ["entrypoints", "core", "playground/src", "site/src", "wxt.config.ts", ".wxt/wxt.d.ts"]
+}

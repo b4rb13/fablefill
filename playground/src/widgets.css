@@ -1,0 +1,146 @@
+.widgets .loose {
+  display: block;
+  font-weight: 555;
+  font-size: 13px;
+  margin-bottom: 7px;
+}
+.widgetButton,
+.optionRow {
+  border: 1px solid #d7dde7;
+  padding: 10px 13px;
+  border-radius: 8px;
+  min-height: 43px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  font-weight: 450;
+}
+.widgetButton {
+  justify-content: space-between;
+  text-align: left;
+}
+.widgetButton[data-placeholder],
+.widgetButton svg,
+.widgetClear {
+  color: var(--dim);
+}
+.widgetClear {
+  padding: 3px 5px;
+  margin: -4px 0 3px;
+  border-radius: 5px;
+}
+.widgetClear:hover,
+.widgetSteps button:hover {
+  background: var(--bg);
+}
+.optionRow {
+  gap: 10px;
+  justify-content: flex-start;
+  margin: 8px 0;
+  text-align: left;
+}
+.optionRow label {
+  cursor: pointer;
+  margin: 0;
+  font-weight: 470;
+  flex: 1;
+  font-size: 14px;
+}
+.optionRow :is(button, .dot) {
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  border: 1px solid #b0bbce;
+  flex: none;
+}
+.optionRow:has([aria-checked='true']),
+.optionRow[aria-pressed='true'],
+.widgetSteps button[aria-current] {
+  border-color: #90a5ff;
+  background: #f0f4ff;
+  color: #244acc;
+}
+.optionRow [aria-checked='true'],
+.optionRow[aria-pressed='true'] .dot {
+  background: var(--blue);
+  border: 4px solid white;
+  outline: 1px solid var(--blue);
+}
+.optionRow button[role='checkbox'] {
+  border-radius: 4px;
+  color: white;
+}
+.widgetPanel {
+  z-index: 20;
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 10px 34px #1e365824;
+  border: 1px solid #d7dde7;
+  padding: 8px;
+  min-width: var(--radix-select-trigger-width);
+  max-height: min(320px, var(--radix-select-content-available-height));
+  overflow: auto;
+}
+.widgetPanel [role='option'] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  border-radius: 6px;
+  padding: 8px 10px;
+}
+.widgetPanel [role='option'][data-highlighted] {
+  background: #edf2ff;
+  outline: none;
+  color: #244acc;
+}
+.widgetPanel .rdp-root {
+  --rdp-day-width: 36px;
+  --rdp-day-height: 36px;
+  --rdp-day_button-width: 34px;
+  --rdp-day_button-height: 34px;
+  --rdp-accent-color: var(--blue);
+}
+.widgetPanel nav {
+  display: flex;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  grid-template-columns: none;
+  border: 0;
+}
+.widgetPanel .rdp-dropdown {
+  position: absolute;
+  opacity: 0;
+  height: 100%;
+}
+.widgetSteps {
+  display: grid;
+  gap: 4px;
+}
+.widgetSteps .topline {
+  margin-bottom: 10px;
+}
+.widgetSteps button {
+  justify-content: flex-start;
+  text-align: left;
+  font-size: 13px;
+  gap: 11px;
+  border-radius: 7px;
+  padding: 7px;
+}
+.widgetSteps button span {
+  border-radius: 50%;
+  border: 1px solid #d7dde7;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  font-size: 11px;
+  background: white;
+}
+.widgetSteps button span.pass {
+  border-color: #b6e4cf;
+  color: var(--green);
+  background: #ebfbf3;
+}

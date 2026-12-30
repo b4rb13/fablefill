@@ -1,0 +1,59 @@
+{
+  "name": "fablefill",
+  "version": "1.0.0",
+  "private": true,
+  "license": "GPL-3.0-only",
+  "repository": "github:b4rb13/fablefill",
+  "funding": "https://github.com/sponsors/b4rb13",
+  "type": "module",
+  "scripts": {
+    "build": "npm run build:extension && vite build playground",
+    "dev": "vite playground --host 127.0.0.1 --port 5173 --strictPort",
+    "preview": "vite preview playground --host 127.0.0.1 --port 5173 --strictPort",
+    "check": "wxt prepare && tsc --noEmit",
+    "test": "node tests/alpha.mjs && node tests/preferences.mjs && npm run test:picker && npm run test:panel && npm run test:appearance && npm run test:refill && npm run test:locks && npm run test:widgets && npm run test:brokerage && npm run test:profile",
+    "test:picker": "node tests/picker.mjs && node tests/custom.mjs && node tests/custom-options.mjs",
+    "test:panel": "node tests/groups.mjs && node tests/global.mjs && node tests/panel.mjs && node tests/panel-switch.mjs",
+    "test:appearance": "node tests/appearance.mjs",
+    "test:refill": "node tests/refill.mjs",
+    "test:locks": "node tests/locks.mjs && node tests/layout.mjs",
+    "test:widgets": "node tests/widgets.mjs && node tests/repair.mjs",
+    "test:brokerage": "node tests/brokerage.mjs && node tests/matrix.mjs",
+    "test:profile": "node tests/profile.mjs",
+    "measure": "node tests/measure.mjs",
+    "build:extension": "node scripts/icons.mjs && wxt build && node scripts/package.mjs",
+    "build:site": "npm run build:extension && node scripts/site.mjs",
+    "preview:site": "vite preview site --host 127.0.0.1 --port 4173 --strictPort",
+    "assets": "node scripts/store-assets.mjs",
+    "test:site": "node tests/site.mjs"
+  },
+  "dependencies": {
+    "@faker-js/faker": "10.6.0",
+    "@fontsource-variable/inter": "^5.2.5",
+    "@radix-ui/react-checkbox": "^1.3.3",
+    "@radix-ui/react-popover": "^1.1.15",
+    "@radix-ui/react-radio-group": "^1.3.8",
+    "@radix-ui/react-select": "^2.2.6",
+    "lucide-react": "0.577.0",
+    "react": "^19.2.0",
+    "react-day-picker": "^9.13.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@fontsource-variable/manrope": "6.0.0",
+    "@types/chrome": "^0.1.36",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@wxt-dev/module-react": "1.2.2",
+    "fflate": "0.8.4",
+    "playwright": "1.66.1",
+    "prettier": "^3.9.10",
+    "sharp": "^0.34.5",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.0",
+    "wxt": "0.21.4"
+  },
+  "engines": {
+    "node": "24.x"
+  }
+}

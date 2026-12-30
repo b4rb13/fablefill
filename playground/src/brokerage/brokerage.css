@@ -1,0 +1,218 @@
+.broker {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+.broker .sheet {
+  scroll-margin-top: 20px;
+  min-width: 0;
+}
+.broker h3,
+.simulation,
+.broker-review h2,
+.broker-bottom,
+.jump small {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.broker h3 span {
+  font-size: 12px;
+  color: #3159ee;
+  letter-spacing: 0;
+  background: #edf2ff;
+  padding: 6px;
+  border-radius: 6px;
+}
+.broker .grid {
+  margin-top: 20px;
+}
+.broker label span,
+.tracker small {
+  font-weight: 450;
+  color: var(--dim);
+}
+.broker .check {
+  padding: 6px 0;
+}
+.broker .file {
+  padding: 14px 10px;
+  min-height: 78px;
+}
+.broker .file span {
+  min-width: 0;
+}
+.broker .file small {
+  margin-top: 1px;
+}
+.broker .desc {
+  margin-top: 8px;
+}
+.broker-intro .ok {
+  margin-top: 14px;
+  font-weight: 580;
+}
+.simulation {
+  color: #445674;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  margin-top: 16px;
+  font-size: 13px;
+}
+.simulation svg {
+  color: var(--blue);
+}
+.broker-bottom {
+  padding: 19px 24px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.tracker {
+  position: sticky;
+  top: 16px;
+}
+.details-toggle {
+  display: none;
+}
+.tracker progress {
+  display: block;
+  width: 100%;
+  height: 6px;
+  border: 0;
+  border-radius: 5px;
+  overflow: hidden;
+  margin: 14px 0;
+  background: #e8edf7;
+}
+.tracker progress::-webkit-progress-bar {
+  background: #e8edf7;
+}
+.tracker progress::-webkit-progress-value {
+  background: #25a57b;
+}
+.tracker .jump {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  font-size: 13px;
+  color: #4b5970;
+  font-weight: 485;
+  min-height: 37px;
+  text-align: left;
+}
+.jump:hover,
+.broker-review button:not(.primary):hover {
+  text-decoration: underline;
+}
+.jump small {
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+}
+.jump.error small {
+  color: inherit;
+}
+.tracker .primary {
+  width: 100%;
+  margin-top: 12px;
+  font-size: 13px;
+}
+.tracker .tip button {
+  display: block;
+  font-size: 13px;
+  text-decoration: underline;
+  margin-top: 12px;
+}
+.broker-review {
+  width: min(94vw, 660px);
+  max-height: 86vh;
+}
+.broker-review .topline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.broker-review section {
+  margin: 18px 0;
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+.broker-review button:not(.primary) {
+  color: var(--blue);
+  font-size: 13px;
+}
+.broker-review dl div {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  gap: 18px;
+  margin-bottom: 6px;
+}
+.broker-review dt {
+  color: var(--sub);
+}
+.broker-review dd {
+  margin: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 761px) and (max-height: 740px) {
+  .tracker {
+    max-height: calc(100vh - 32px);
+    overflow: auto;
+  }
+}
+@media (max-width: 760px) {
+  .tracker {
+    position: static;
+    order: -1;
+  }
+  .layout:has(.broker) nav {
+    order: -2;
+  }
+  .tracker .rules {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 12px;
+  }
+  .details-toggle {
+    display: inline-flex;
+    font-size: 13px;
+    color: var(--blue);
+  }
+  .details-toggle[aria-expanded='true'] svg {
+    transform: rotate(180deg);
+  }
+  .tracker:not(.expanded) :is(.jump, .tip) {
+    display: none;
+  }
+  .tracker:not(.expanded) .primary {
+    margin-top: 0;
+  }
+  .tracker .topline,
+  .tracker progress,
+  .tracker .primary {
+    grid-column: 1/-1;
+  }
+  .tracker .jump {
+    font-size: 12px;
+    gap: 5px;
+  }
+  .tracker .tip {
+    margin: 12px 0 0;
+  }
+  .broker-bottom {
+    padding: 16px;
+  }
+  .broker-review {
+    padding: 19px;
+  }
+  .broker-review h2 {
+    font-size: 18px;
+  }
+}
+@media (max-width: 510px) {
+  .broker .control.half {
+    grid-column: 1/-1;
+  }
+}
