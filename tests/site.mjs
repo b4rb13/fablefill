@@ -5,6 +5,11 @@ import { unzipSync } from 'fflate'
 
 const base = process.env.SITE_URL || 'http://127.0.0.1:4173'
 const { version } = JSON.parse(await readFile('package.json', 'utf8'))
+const store = 'https://chromewebstore.google.com/detail/fablefill/nlonocgfcfkadnmbcbalabbbpjhmjjna'
+const readme = await readFile('README.md', 'utf8')
+assert.equal(readme.match(/<a href="([^"]+)"/)?.[1], store)
+assert(readme.includes('https://fablefill.vercel.app/fablefill-' + version + '.zip'))
+assert((await readFile('site/index.html', 'utf8')).includes('href="' + store + '"'))
 const browser = await chromium.launch({ channel: 'chromium' })
 try {
   const page = await browser.newPage({ baseURL: base, reducedMotion: 'reduce' })
@@ -48,8 +53,19 @@ try {
     assert.equal(await email.inputValue(), '')
     await button('Fill sample form').click()
     assert.equal(await first.inputValue(), 'Maya')
-    await page.getByRole('link', { name: 'Get Fablefill' }).click()
-    assert.equal(new URL(page.url()).hash, '#install')
+    for (const section of ['.hero', '#install']) {
+      const install = page.locator(section).getByRole('link', { name: 'Add to Chrome', exact: true })
+      assert(await install.isVisible())
+      assert.equal(await install.getAttribute('href'), store)
+    }
+    const navInstall = page.getByRole('link', { name: 'Install', exact: true })
+    if (await navInstall.isVisible()) {
+      await navInstall.click()
+      assert.equal(new URL(page.url()).hash, '#install')
+    }
+    await page.locator('#install summary').click()
+    assert(await page.getByRole('link', { name: 'Download v' + version + ' ZIP' }).isVisible())
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
     console.log('PASS demo edits, locks, clear, undo and installation at', width)
   }
   assert.equal(await page.locator('a[href="https://github.com/sponsors/b4rb13"]').count(), 2)

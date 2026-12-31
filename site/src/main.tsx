@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import {
   ArrowUpRight,
   ChevronDown,
+  Chrome,
   Download,
   Github,
   Heart,
@@ -20,6 +21,7 @@ import './style.css'
 declare const __VERSION__: string
 const version = __VERSION__
 const repo = 'https://github.com/b4rb13/fablefill'
+const store = 'https://chromewebstore.google.com/detail/fablefill/nlonocgfcfkadnmbcbalabbbpjhmjjna'
 const sponsors = 'https://github.com/sponsors/b4rb13'
 const exercises = [
   ['Account signup', 'signup', 'Check matching passwords and undo a fill.'],
@@ -185,6 +187,14 @@ function Sponsor() {
     </a>
   )
 }
+function StoreLink() {
+  return (
+    <a href={store} className="btn blue">
+      <Chrome />
+      Add to Chrome
+    </a>
+  )
+}
 function Landing() {
   return (
     <>
@@ -213,10 +223,7 @@ function Landing() {
               someone new without leaving Chrome.
             </p>
             <div className="actions">
-              <a href="#install" className="btn blue">
-                <Download />
-                Get Fablefill
-              </a>
+              <StoreLink />
               <a href="/playground/" className="plain">
                 Open playground <ArrowUpRight />
               </a>
@@ -236,45 +243,48 @@ function Landing() {
                 <br /> in Chrome.
               </h2>
               <p>
-                Install the unpacked extension in Chrome 116 or newer. Version {version} adds trusted
-                contacts and disclosure answers to the brokerage simulation.
+                Install Fablefill from the Chrome Web Store in Chrome 116 or newer. Chrome keeps it up to
+                date automatically.
               </p>
-              <a className="btn blue" href={'/fablefill-' + version + '.zip'} download>
-                <Download />
-                Download v{version} <span>ZIP</span>
-              </a>
-              <div className="release-links">
-                <a className="source" href={repo + '/releases/tag/v' + version}>
-                  Release notes <ArrowUpRight />
-                </a>
-                <a className="source" href={repo + '/tree/v' + version}>
-                  Source code <ArrowUpRight />
-                </a>
-              </div>
+              <StoreLink />
             </div>
-            <ol>
-              <li>
-                <h3>Unzip the download</h3>
+            <div>
+              <ol>
+                <li>
+                  <h3>Pin Fablefill</h3>
+                  <p>Open Chrome’s Extensions menu and click the pin next to Fablefill.</p>
+                </li>
+                <li>
+                  <h3>Fill your first form</h3>
+                  <p>
+                    Open the <a href="/playground/#signup">signup form</a>, click Fablefill and choose{' '}
+                    <strong>Fill empty fields</strong>. All six checks should turn green.
+                  </p>
+                </li>
+              </ol>
+              <details>
+                <summary>
+                  Install manually from the v{version} ZIP
+                  <ChevronDown />
+                </summary>
                 <p>
-                  Keep the extracted folder somewhere permanent. Chrome loads the extension from there.
+                  <a href={'/fablefill-' + version + '.zip'} download>
+                    <Download /> Download v{version} ZIP
+                  </a>{' '}
+                  and extract it into a folder you’ll keep. Open <code>chrome://extensions</code>, enable{' '}
+                  <strong>Developer mode</strong> and choose <strong>Load unpacked</strong>. Select the
+                  folder containing <code>manifest.json</code>.
                 </p>
-              </li>
-              <li>
-                <h3>Load the extension</h3>
-                <p>
-                  Open <code>chrome://extensions</code>, enable <strong>Developer mode</strong>, and
-                  choose <strong>Load unpacked</strong>. Select the folder containing{' '}
-                  <code>manifest.json</code>.
-                </p>
-              </li>
-              <li>
-                <h3>Pin Fablefill</h3>
-                <p>
-                  Open Chrome’s Extensions menu and click the pin next to Fablefill. On a test form,
-                  click Fablefill and choose <strong>Fill empty fields</strong>.
-                </p>
-              </li>
-            </ol>
+                <div className="release-links">
+                  <a className="source" href={repo + '/releases/tag/v' + version}>
+                    Release notes <ArrowUpRight />
+                  </a>
+                  <a className="source" href={repo + '/tree/v' + version}>
+                    Source code <ArrowUpRight />
+                  </a>
+                </div>
+              </details>
+            </div>
           </div>
         </section>
         <section id="playground" className="wrap split">
@@ -310,7 +320,7 @@ function Landing() {
               {[
                 [
                   'How do I fill the brokerage application?',
-                  'In Test options, turn on Profile samples, Attach sample files and Test SSNs. Choose No + confirm and fill for 51 checks, including a trusted contact and both test confirmations. For all 61 checks, start fresh, select Send mail to a different address and choose Yes + confirm. Choose Manual to answer the questions yourself.',
+                  'In Fablefill 1.1.1 or later, open Test options and turn on Profile samples, Attach sample files and Test SSNs. Choose No + confirm and fill for 51 checks, including a trusted contact and both test confirmations. For all 61 checks, start fresh, select Send mail to a different address and choose Yes + confirm. Choose Manual to answer the questions yourself.',
                 ],
                 [
                   'How do I fill all 203 profile fields?',

@@ -385,11 +385,19 @@ label {
 .install {
   background: var(--wash);
 }
-.install .blue span {
-  border-left: 1px solid #ffffff66;
-  padding-left: 12px;
-  font-size: 12px;
-  margin-left: 3px;
+.install details {
+  margin-top: 24px;
+  border-top: 1px solid var(--line);
+}
+.install p a {
+  color: var(--blue);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.install a[download] svg {
+  width: 16px;
+  vertical-align: middle;
 }
 .release-links {
   display: flex;
@@ -480,7 +488,7 @@ summary {
 summary::-webkit-details-marker {
   display: none;
 }
-details[open] svg {
+details[open] summary svg {
   transform: rotate(180deg);
 }
 footer {

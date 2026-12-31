@@ -4,8 +4,8 @@
 <h1 align="center">Fablefill</h1>
 <p align="center">Fill test forms in Chrome with one consistent synthetic person.</p>
 <p align="center">
+  <strong><a href="https://chromewebstore.google.com/detail/fablefill/nlonocgfcfkadnmbcbalabbbpjhmjjna">Add to Chrome</a></strong> ·
   <a href="https://fablefill.vercel.app/">Try the demo</a> ·
-  <a href="https://fablefill.vercel.app/#install">Install v1.1.1</a> ·
   <a href="https://fablefill.vercel.app/playground/">Open the playground</a> ·
   <a href="https://github.com/sponsors/b4rb13">Sponsor</a>
 </p>
@@ -16,10 +16,11 @@ Fablefill is a free Chrome extension for developers and testers. Use the same na
 
 ## Try it in a minute
 
-1. [Download the 1.1.1 ZIP](https://fablefill.vercel.app/fablefill-1.1.1.zip) and extract it into a folder you plan to keep.
-2. In Chrome 116 or later, open `chrome://extensions`. Enable **Developer mode**, choose **Load unpacked**, and select the folder containing `manifest.json`.
-3. Pin Fablefill in Chrome’s Extensions menu. Open [Account signup](https://fablefill.vercel.app/playground/#signup) and choose **Fill empty fields**. All six checks should turn green.
-4. Edit a name and lock the email. Choose **New person** and **Refill form**. The edited name and locked email stay in place. Choose **Undo** to return to the previous fill.
+1. Open [Fablefill in the Chrome Web Store](https://chromewebstore.google.com/detail/fablefill/nlonocgfcfkadnmbcbalabbbpjhmjjna) in Chrome 116 or later and choose **Add to Chrome**.
+2. Pin Fablefill in Chrome’s Extensions menu. Open [Account signup](https://fablefill.vercel.app/playground/#signup) and choose **Fill empty fields**. All six checks should turn green.
+3. Edit a name and lock the email. Choose **New person** and **Refill form**. The edited name and locked email stay in place. Choose **Undo** to return to the previous fill.
+
+**Manual installation** — [Download the 1.1.1 ZIP](https://fablefill.vercel.app/fablefill-1.1.1.zip) and extract it into a folder you plan to keep. Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**, and select the folder containing `manifest.json`.
 
 Prefer to see the page as you fill it? Choose **Preferences → General → Side panel**. For keyboard shortcuts use **Alt+Shift+F** to fill and **Alt+Shift+U** to undo. On macOS use Option in place of Alt.
 
